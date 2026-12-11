@@ -102,7 +102,7 @@ Cloudflare builds and deploys every time you push. The deploy command (`npm run 
 
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to **Workers & Pages → Create → Import a repository**. Connect GitHub and pick this repository.
 2. Use these settings:
-   - **Project name:** `warrior-kid-way`. It must match `name` in `wrangler.jsonc`.
+   - **Project name:** `projectwarrior`. It must match `name` in `wrangler.jsonc`.
    - **Production branch:** the branch you deploy from (currently `claude/practical-cray-t19qji`, or `main` if you merge into it).
    - **Build command:** leave empty. Dependencies install automatically.
    - **Deploy command:** `npm run deploy`

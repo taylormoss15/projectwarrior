@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "warrior-kid-way",
+  "name": "projectwarrior",
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "observability": { "enabled": true },
