@@ -99,6 +99,7 @@ async function bulkAssign(db, body) {
   const now = nowIso();
   const stmts = [];
   const errors = [];
+  const badCells = [];
   const touched = new Set();
   const [assignRows, targetRows, baselineRows, entryRows, metricRows, peopleRows] = await Promise.all([
     db.prepare('SELECT * FROM assignments').all(),
@@ -124,7 +125,9 @@ async function bulkAssign(db, body) {
     const label = `${person.name} · ${metric.name}`;
     const k = key(person.id, metric.id);
     const a = assignments.get(k);
-    if (c.assigned === true && (!a || a.status !== 'active')) {
+    const hasValue = (v) => v !== undefined && v !== null && !['', '0', '0:00'].includes(String(v).trim());
+    const wantsAssigned = c.assigned === true || (c.assigned !== false && (hasValue(c.target) || hasValue(c.baseline)));
+    if (wantsAssigned && (!a || a.status !== 'active')) {
       if (a) stmts.push(db.prepare("UPDATE assignments SET status = 'active', retired_at = NULL WHERE id = ?").bind(a.id));
       else {
         const pos = (nextPos.get(person.id) ?? -1) + 1;
@@ -137,7 +140,7 @@ async function bulkAssign(db, body) {
     }
     if (c.target !== undefined && c.target !== null && String(c.target).trim() !== '') {
       const parsed = metric.unit === 'checkin' ? parseValue('reps', c.target) : parseValue(metric.unit, c.target);
-      if (!parsed.ok) { errors.push(`${label}: ${parsed.error}`); continue; }
+      if (!parsed.ok) { errors.push(`${label}: ${parsed.error}`); badCells.push(k); continue; }
       const cur = active.get(k);
       if (!cur || cur.value !== parsed.value) {
         if (cur) stmts.push(db.prepare('UPDATE targets SET ended_at = ? WHERE id = ?').bind(now, cur.id));
@@ -153,10 +156,11 @@ async function bulkAssign(db, body) {
         if (existing && !existing.deleted_at) stmts.push(db.prepare('UPDATE results SET deleted_at = ? WHERE id = ?').bind(now, existing.id));
       } else {
         const parsed = parseValue(metric.unit, raw, { allowZero: true });
-        if (!parsed.ok) { errors.push(`${label} baseline: ${parsed.error}`); continue; }
+        if (!parsed.ok) { errors.push(`${label} baseline: ${parsed.error}`); badCells.push(k); continue; }
         if (existing && !existing.deleted_at && existing.value === parsed.value) continue;
         if ((entries.get(k) || 0) > 0 && !existing) {
           errors.push(`${label}: already has logged results, so a starting baseline was not added.`);
+          badCells.push(k);
           continue;
         }
         if (existing) stmts.push(db.prepare('UPDATE results SET value = ?, deleted_at = NULL, updated_at = ? WHERE id = ?').bind(parsed.value, now, existing.id));
@@ -166,7 +170,7 @@ async function bulkAssign(db, body) {
       }
     }
   }
-  if (errors.length) throw new HttpError(400, 'Nothing was saved. Fix these and try again.', { errors });
+  if (errors.length) throw new HttpError(400, 'Nothing was saved. Fix these and try again.', { errors, cells: badCells });
   for (const [personId, metricId] of Object.entries(featured)) {
     if (!people.has(personId) || !metrics.has(metricId)) continue;
     stmts.push(db.prepare('UPDATE assignments SET featured = CASE WHEN metric_id = ? THEN 1 ELSE 0 END WHERE person_id = ?').bind(metricId, personId));

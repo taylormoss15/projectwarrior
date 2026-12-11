@@ -137,7 +137,7 @@ function gridCell(p, m, custom = false) {
   const c = cellOf(p.id, m.id);
   const d = dirty.get(key) || {};
   const assigned = d.assigned ?? (c?.status === 'active');
-  const box = el('div', { class: 'cell' + (dirty.has(key) ? ' dirty' : '') + (assigned ? '' : ' inactive') });
+  const box = el('div', { class: 'cell' + (dirty.has(key) ? ' dirty' : '') + (assigned ? '' : ' inactive'), 'data-cell': key });
   const chk = el('input', { type: 'checkbox', checked: assigned, 'aria-label': `Assign ${m.name} to ${p.name}` });
   const target = input({ value: d.target ?? fmt(m.unit, c?.target), placeholder: m.unit === 'seconds' ? 'm:ss' : m.unit === 'checkin' ? 'days' : '', 'aria-label': `${p.name} ${m.name} target` });
   const baseline = input({ value: d.baseline ?? fmt(m.unit, c?.baseline), placeholder: '0', 'aria-label': `${p.name} ${m.name} starting result`, disabled: m.unit === 'checkin' });
@@ -149,8 +149,14 @@ function gridCell(p, m, custom = false) {
     box.classList.toggle('inactive', !chk.checked);
   };
   chk.addEventListener('change', mark);
-  target.addEventListener('input', mark);
-  baseline.addEventListener('input', mark);
+  // Typing a target or starting result assigns the exercise; a target on an unassigned
+  // exercise would otherwise be saved but never shown.
+  const assignOnInput = (input) => input.addEventListener('input', () => {
+    if (input.value.trim() && input.value.trim() !== '0') chk.checked = true;
+    mark();
+  });
+  assignOnInput(target);
+  assignOnInput(baseline);
   star.addEventListener('change', () => { featuredDirty[p.id] = m.id; box.classList.add('dirty'); });
   put(box, chk, el('strong', { text: custom ? m.name : 'Assigned' }),
     el('label', {}, 'Target'), target, el('label', {}, 'Start'), baseline,
@@ -189,9 +195,13 @@ async function saveGrid() {
     for (const k of Object.keys(featuredDirty)) delete featuredDirty[k];
     flash(`Saved ${changes.length} change${changes.length === 1 ? '' : 's'}. The board updates within a few seconds.`);
     await load();
+    $('#grid-errors').style.color = 'var(--good)';
+    $('#grid-errors').textContent = `Saved ${changes.length} change${changes.length === 1 ? '' : 's'} at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
   } catch (err) {
     $('#grid-errors').textContent = [err.message, ...(err.data?.errors || [])].join(' ');
-    flash('Nothing was saved. See the errors next to Save.', true);
+    for (const k of err.data?.cells || []) document.querySelector(`[data-cell="${CSS.escape(k)}"]`)?.classList.add('bad');
+    document.querySelector('.cell.bad')?.scrollIntoView({ block: 'center', inline: 'center' });
+    flash('Nothing was saved. Fix the cells outlined in red, then Save again.', true);
   }
 }
 

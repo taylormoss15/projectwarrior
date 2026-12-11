@@ -54,6 +54,7 @@ test('admin bulk assignment shows up on the board (shared source of truth)', asy
       { personId: levi, metricId: 'dead-hang', assigned: true, target: '0:40', baseline: '0:12' },
       { personId: emma, metricId: 'confidence', assigned: true, target: '5' },
       { personId: emma, metricId: 'pushups', target: '45' },
+      { personId: emma, metricId: 'incline-pushups', target: '12' }, // target only: assigns the exercise
     ],
   } });
   assert.equal(r.status, 200, JSON.stringify(r.data));
@@ -63,10 +64,12 @@ test('admin bulk assignment shows up on the board (shared source of truth)', asy
   assert.equal(goal(after, 'Levi', 'dead-hang').current, 12);
   assert.equal(goal(after, 'Emma', 'confidence').target, 5);
   assert.equal(goal(after, 'Emma', 'pushups').target, 45);
+  assert.equal(goal(after, 'Emma', 'incline-pushups')?.target, 12, 'a target on an unassigned exercise assigns it');
   const d = await detail(emma, 'pushups');
   assert.deepEqual(d.targetHistory.map((t) => t.value), [45, 40], 'target change kept the earlier version');
   const invalid = await admin('/api/admin/assignments/bulk', { method: 'POST', body: { changes: [{ personId: levi, metricId: 'incline-pushups', assigned: true, target: '0:75' }] } });
   assert.equal(invalid.status, 400);
+  assert.deepEqual(invalid.data.cells, [`${levi}|incline-pushups`], 'error names the cell');
   assert.equal(goal(await state(), 'Levi', 'incline-pushups'), undefined, 'invalid bulk save applied nothing');
 });
 
