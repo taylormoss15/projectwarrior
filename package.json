@@ -12,7 +12,7 @@
     "test:unit": "node --test test/unit/*.test.js",
     "test:e2e": "node --test --test-concurrency=1 test/e2e/*.test.js",
     "test": "npm run test:unit && npm run test:e2e",
-    "deploy": "wrangler deploy"
+    "deploy": "sh scripts/deploy.sh"
   },
   "devDependencies": {
     "wrangler": "^4"

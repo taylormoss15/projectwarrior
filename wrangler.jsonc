@@ -13,12 +13,12 @@
     "not_found_handling": "none"
   },
   // One D1 database shared by the kiosk and the desktop admin.
-  // Run `npx wrangler d1 create warrior-kid-db` and paste the database_id below before deploying.
+  // No database_id on purpose: the first `wrangler deploy` creates "warrior-kid-db"
+  // in your Cloudflare account and later deploys reuse it.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "warrior-kid-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ]

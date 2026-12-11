@@ -94,43 +94,45 @@ npm test
 
 ## Deploy to Cloudflare
 
-Run these once, from a machine with this repository:
+No domain is needed. Cloudflare gives the Worker a free `*.workers.dev` address, and a free account is enough to start.
 
-1. Sign in.
+### Connect GitHub (recommended)
 
-   ```bash
-   npx wrangler login
-   ```
+Cloudflare builds and deploys every time you push. The deploy command (`npm run deploy`, which runs `scripts/deploy.sh`) creates the D1 database on the first run and applies any new migrations each time, so there is no database setup to do by hand.
 
-2. Create the D1 database and copy the `database_id` it prints into `wrangler.jsonc` (`d1_databases[0].database_id`).
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com), go to **Workers & Pages → Create → Import a repository**. Connect GitHub and pick this repository.
+2. Use these settings:
+   - **Project name:** `warrior-kid-way`. It must match `name` in `wrangler.jsonc`.
+   - **Production branch:** the branch you deploy from (currently `claude/practical-cray-t19qji`, or `main` if you merge into it).
+   - **Build command:** leave empty. Dependencies install automatically.
+   - **Deploy command:** `npm run deploy`
+3. Choose **Save and Deploy** and wait for the build log to finish. It prints the Worker's address.
+4. Add the setup token: **your Worker → Settings → Variables and Secrets → Add**. Set type **Secret**, name `SETUP_TOKEN`, and a long random value. Keep it private: anyone who has it before you finish setup could claim the admin account. Secrets survive later deploys.
+5. On a laptop, open `https://<your-worker>.workers.dev/login`. Enter the setup token, create the admin password (and an optional board PIN), confirm the seven names and the time zone, and continue to **People and goals**.
 
-   ```bash
-   npx wrangler d1 create warrior-kid-db
-   ```
+From then on, every push to the production branch redeploys. Open boards pick up the new version on their next check. **Do not** load `seed/sample-data.sql` into production: the deploy never does.
 
-3. Apply the migrations to the remote database. **Do not** load `seed/sample-data.sql` into production.
+### Deploy from your computer instead
 
-   ```bash
-   npm run db:migrate:remote
-   ```
+```bash
+npx wrangler login
+```
 
-4. Set the one-time setup token. Choose a long random value and keep it private. Anyone who has it can claim first-time setup.
+```bash
+npm run deploy
+```
 
-   ```bash
-   npx wrangler secret put SETUP_TOKEN
-   ```
+```bash
+npx wrangler secret put SETUP_TOKEN
+```
 
-5. Deploy.
+Then complete step 5 above.
 
-   ```bash
-   npm run deploy
-   ```
+### Options
 
-6. On a laptop, open `https://<your-worker>.workers.dev/login`. Enter the setup token, create the admin password, optionally set a board PIN, confirm the seven family names and the gym time zone, and continue to **People and goals**.
-
-To update later, pull changes, run `npm run db:migrate:remote` if `migrations/` changed, then run `npm run deploy`. The version counter makes open boards refresh on their next check.
-
-**Recommended:** put the Worker behind [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-public-app/) as well, for example allowing only your family’s email addresses, or a service token for the kiosk. That adds a second gate in front of the app’s own sign-in. A custom domain (Workers → Settings → Domains & Routes) gives the board a memorable address.
+- **Custom domain:** **Workers → your Worker → Settings → Domains & Routes**. This needs a domain on your Cloudflare account.
+- **Cloudflare Access:** an extra sign-in gate, for example family email addresses, in front of the app’s own sign-in.
+- **CPU limit on the free plan:** password and PIN checks are deliberately slow, and the free Workers plan allows little CPU time per request. If sign-in, setup or unlock fails with Error 1102 (CPU time exceeded), switch to Workers Paid ($5/month) or lower `ITERATIONS` in `src/auth.js`. Normal use fits the free limits.
 
 ## Launch the kiosk
 
@@ -174,6 +176,8 @@ npx wrangler d1 migrations create warrior-kid-db describe_change
 ```bash
 npm run db:migrate:local
 ```
+
+Production migrations run automatically on every deploy. To apply them by hand:
 
 ```bash
 npm run db:migrate:remote
