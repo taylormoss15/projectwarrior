@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warrior Kid Way — Approved Family Wall Layout</title>
+<style>
+body { margin: 0; font-family: system-ui, sans-serif; }
+</style>
+</head><body>
+<style>
+#wk7 .gym {--bg:#121310;--panel:#1d1e1a;--ink:#f7f3e9;--muted:#bcb7ad;--rule:#3b3b33;--accent:#dbb875;--on:#17160f;background:var(--bg);color:var(--ink);padding:clamp(12px,2.4vw,28px);font:14px/1.35 system-ui,sans-serif}
+#wk7 .white {--bg:#fff;--panel:#fff;--ink:#101010;--muted:#545963;--rule:#d9dce3;--accent:#234ee5;--on:white}
+#wk7 .chrome,#wk7 .line,#wk7 .actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#wk7 .chrome {margin-bottom:16px}
+#wk7 .brand {font:500 clamp(28px,5vw,46px)/1.05 Georgia,serif;letter-spacing:-.05em}
+#wk7 .white .brand {font-family:system-ui;font-weight:750}
+#wk7 .eyebrow {color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.15em;font-weight:650}
+#wk7 .grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#wk7 .pane {background:var(--panel);border:1px solid var(--rule);padding:10px;min-width:0}
+#wk7 .rules {border-top:3px solid var(--accent)}
+#wk7 .white .rules {grid-column:4;grid-row:1;background:#fff}
+#wk7 h2 {font-size:19px;margin:0 0 5px;letter-spacing:-.035em}
+#wk7 .rules h2 {font:400 24px/1.1 Georgia,serif;margin:7px 0 10px}
+#wk7 .white .rules h2 {font-family:system-ui;font-weight:700}
+#wk7 .rules ol {padding-left:20px;margin:0 0 14px}
+#wk7 .rules li {margin:0 0 6px}
+#wk7 .family {border-top:1px solid var(--rule);padding-top:9px;color:var(--muted)}
+#wk7 .family b {font-size:22px;color:var(--ink)}
+#wk7 button,#wk7 input {font:inherit;color:inherit;background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:9px;min-height:44px;box-sizing:border-box}
+#wk7 button:focus-visible,#wk7 input:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#wk7 .goal {border:0;border-top:1px solid var(--rule);border-radius:0;width:100%;text-align:left;padding:4px 0;display:grid;align-content:center;gap:4px}
+#wk7 .goal .line {font-size:12px;gap:2px;font-variant-numeric:tabular-nums}
+#wk7 .value {white-space:nowrap;font-weight:650}
+#wk7 .value span,#wk7 small {color:var(--muted);font-weight:400}
+#wk7 .track {height:3px;background:var(--rule)}
+#wk7 .track i {display:block;height:100%;background:var(--accent)}
+#wk7 .primary {background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:650}
+#wk7 dialog {box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:90%;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--rule);padding:16px}
+#wk7 dialog::backdrop {background:#0009}
+#wk7 dialog p {margin:7px 0}
+#wk7 dialog svg {display:block;width:100%;height:68px}
+#wk7 .keypad {display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:7px 0}
+#wk7 input {width:100%;margin-top:3px}
+#wk7 .status {min-height:20px;margin:10px 0 0;color:var(--muted)}
+@media(max-width:680px){#wk7 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#wk7 .white .rules{grid-column:2;grid-row:1}}
+
+#wk7 .gym {min-height:625px;box-sizing:border-box}
+#wk7 .house {--bg:#e9e5d9;--panel:#f7f4eb;--ink:#25261f;--muted:#5e6052;--rule:#cbc7b8;--accent:#77503c;--on:#fff}
+#wk7 .performance {--bg:#090f1b;--panel:#131e30;--ink:#f5f7fb;--muted:#a9b6ca;--rule:#2a3850;--accent:#caff45;--on:#10170c}
+#wk7 .desk {--bg:#f2f3f0;--panel:#fff;--ink:#15261e;--muted:#4b6054;--rule:#d2dbd4;--accent:#246448;--on:#fff}
+#wk7 .house .rules {grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:12px;background:#282923;color:#f9f5e8;border-top-color:#be947a}
+#wk7 .house .rules .eyebrow,#wk7 .house .rules .family {color:#e9c6ad}
+#wk7 .house .rules h2 {font-size:28px;margin-bottom:0}
+#wk7 .house .rules ol {display:flex;gap:8px 26px;flex-wrap:wrap;margin:0}
+#wk7 .house .family {border:0;padding:0;text-align:right}
+#wk7 .house .family b {color:#fff}
+#wk7 .house .grid {grid-template-columns:repeat(12,minmax(0,1fr))}
+#wk7 .house .member {grid-column:span 3}
+#wk7 .house .member:nth-last-child(-n+3) {grid-column:span 4}
+#wk7 .performance .brand,#wk7 .desk .brand {font-family:system-ui;font-weight:760}
+#wk7 .performance .goal .line {display:grid;grid-template-columns:1fr auto;align-items:center}
+#wk7 .performance .value {font-size:16px;color:var(--accent)}
+#wk7 .performance .track {height:2px}
+#wk7 .performance .rules {grid-column:4;grid-row:2}
+#wk7 .performance .signal {display:block;color:var(--accent);font-size:11px;margin-bottom:6px}
+#wk7 .desk .rules {grid-column:4;grid-row:1 / span 2;display:flex;flex-direction:column;gap:12px}
+#wk7 .desk .rules ol {margin:0}
+#wk7 .desk .grid {grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr)}
+#wk7 .desk .member:last-child {grid-column:1/-1}
+#wk7 .desk .member:last-child .goal-list {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#wk7 .dock {margin-top:auto;display:grid;gap:7px;padding-top:10px;border-top:1px solid var(--rule)}
+#wk7 .dock button {text-align:left}
+@media(max-width:680px){
+  #wk7 .house .grid,#wk7 .desk .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #wk7 .house .member,#wk7 .house .member:nth-last-child(-n+3){grid-column:auto}
+  #wk7 .house .rules {grid-template-columns:1fr;gap:4px}
+  #wk7 .house .family {text-align:left}
+  #wk7 .performance .rules,#wk7 .desk .rules {grid-column:2;grid-row:1}
+  #wk7 .desk .member:last-child .goal-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+#wk7 .performance {
+  background: radial-gradient(ellipse at 85% 0, #23354d 0, transparent 45%), var(--bg);
+  padding: clamp(14px, 2.8vw, 46px);
+}
+#wk7 .performance .chrome { margin-bottom: clamp(18px, 2.4vw, 34px); }
+#wk7 .performance .brand { font-size: clamp(38px, 5vw, 78px); line-height: .98; }
+#wk7 .performance .grid { gap: clamp(8px, 1vw, 18px); }
+#wk7 .performance .pane {
+  background: linear-gradient(155deg, #1a2840, var(--panel) 55%);
+  border-radius: 16px;
+  padding: clamp(9px, 1.25vw, 22px);
+  box-shadow: 0 8px 20px #0002;
+}
+#wk7 .performance h2 { font-size: clamp(18px, 1.9vw, 32px); }
+#wk7 .performance .signal { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+#wk7 .performance .signal[data-trained="true"] { color: var(--accent); }
+#wk7 .performance .signal[data-trained="true"]::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px;
+  border-radius: 50%; background: currentColor; vertical-align: 2px;
+}
+#wk7 .performance .goal {
+  background: transparent; cursor: pointer;
+  min-height: clamp(44px, 4vw, 60px); gap: 5px;
+}
+#wk7 .performance .goal:hover, #wk7 .performance .goal:active { background: #ffffff0b; }
+#wk7 .performance .goal .line { font-size: clamp(11px, 1.05vw, 17px); }
+#wk7 .performance .value { color: var(--ink); font-size: clamp(16px, 1.65vw, 27px); letter-spacing: -.04em; }
+#wk7 .performance .value span { font-size: .62em; letter-spacing: 0; }
+#wk7 .performance .track { border-radius: 99px; overflow: hidden; }
+#wk7 .performance .track i { border-radius: inherit; }
+#wk7 .performance .rules { display: flex; flex-direction: column; }
+#wk7 .performance .rules h2 { font: 700 clamp(18px, 1.8vw, 28px)/1.1 system-ui, sans-serif; }
+#wk7 .performance .rules .eyebrow { display: none; }
+#wk7 .performance .rules ol { list-style: none; padding: 0; line-height: 1.6; }
+#wk7 .performance .family { margin-top: auto; }
+#wk7 .performance .family b {
+  display: block; color: var(--accent); font-size: clamp(31px, 4vw, 65px); font-weight: 730;
+  line-height: 1.1; letter-spacing: -.07em; font-variant-numeric: tabular-nums;
+}
+#wk7 .performance button:not(.goal), #wk7 .performance input { border-radius: 9px; }
+#wk7 .performance dialog { border-radius: 20px; box-shadow: 0 20px 80px #0008; }
+#wk7 .performance dialog .chart { margin: 16px 0; }
+#wk7 .performance .keypad button { min-height: 48px; }
+#wk7 .performance .chrome label { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; color: var(--muted); }
+#wk7 .performance select {
+  font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule);
+  min-height: 44px; padding: 0 8px; border-radius: 9px;
+}
+#wk7 .performance select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 420px) {
+  #wk7 .performance .goal .line { grid-template-columns: 1fr; }
+}
+#wk7 .celebration { overflow: hidden; }
+#wk7 .celebration h2 { color: var(--accent); }
+#wk7 .celebration .actions { margin-top: 10px; }
+#wk7 .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#wk7 .confetti i {
+  position: absolute; top: -18px; left: var(--left); background: var(--piece);
+  width: 7px; height: 12px; animation: wk-confetti 1.5s var(--delay) ease-in forwards;
+}
+@keyframes wk-confetti {
+  to { transform: translate(var(--drift), 360px) rotate(510deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wk7 .confetti { display: none; }
+}
+#wk7 .chart .milestones { margin: 6px 0 12px; color: var(--muted); }
+#wk7 .menu-list { display: grid; gap: 8px; margin: 14px 0; }
+#wk7 .menu-list > * { text-align: left; }
+#wk7 .menu-list > div { display: flex; justify-content: space-between; padding: 8px; }
+#wk7 .clock { font-size: clamp(54px, 10vw, 90px); font-weight: 750; font-variant-numeric: tabular-nums; color: var(--accent); text-align: center; }
+#wk7 .stopwatch .clock-phase { text-align: center; min-height: 1.4em; }
+#wk7 .time-goal { margin: 4px 0 12px; }
+
+#wk7 .performance {
+  --bg:#f2f1ed; --panel:#fff; --ink:#151c29; --muted:#4f5d71; --rule:#e0e4e9;
+  --accent:#caff45; --on:#10170c; --surface-top:#fff; --progress:#30435f;
+  background: radial-gradient(ellipse at 90% 4%, #e7edf5, transparent 55%), var(--bg);
+}
+#wk7 .performance.dark {
+  --bg:#090f1b; --panel:#152035; --ink:#f5f7fb; --muted:#acbad0; --rule:#33435e;
+  --surface-top:#1e2d46; --progress:var(--accent);
+  background: radial-gradient(ellipse at 90% 4%, #263954, transparent 55%), var(--bg);
+  color-scheme: dark;
+}
+#wk7 .performance .brand { font-size:clamp(34px,4vw,62px); }
+#wk7 .performance .eyebrow { color:var(--muted); }
+#wk7 .performance .chrome nav { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#wk7 .performance .chrome label { margin:0; }
+#wk7 .performance .ethos {
+  display:grid; grid-template-columns:1.1fr repeat(6,minmax(0,1fr)); gap:12px;
+  margin-bottom:16px; padding: clamp(15px,1.8vw,29px); border:1px solid var(--rule);
+  background:var(--panel); border-radius:20px;
+}
+#wk7 .performance .ethos div + div { border-left:1px solid var(--rule); padding-left:12px; }
+#wk7 .performance .ethos h2 { font-size:clamp(18px,1.6vw,25px); line-height:1.05; }
+#wk7 .performance .ethos p { margin:6px 0 0; color:var(--muted); }
+#wk7 .performance .wall-layout { display:grid; grid-template-columns:minmax(200px,1.05fr) minmax(0,3.55fr); gap:14px; }
+#wk7 .performance .grid { grid-template-columns:repeat(12,minmax(0,1fr)); }
+#wk7 .performance .pane { background:linear-gradient(145deg,var(--surface-top),var(--panel)); }
+#wk7 .performance .member { grid-column:span 3; display:flex; flex-direction:column; }
+#wk7 .performance .member:nth-child(n+5) { grid-column:span 4; }
+#wk7 .performance .mission {
+  background:linear-gradient(155deg,#263c59,#131f32 68%); color:#f5f7fb;
+  border-color:#2b3d56; padding:clamp(15px,2vw,30px); display:flex; flex-direction:column;
+}
+#wk7 .performance .mission .eyebrow { color:#cbd6e7; }
+#wk7 .performance .mission h2 { margin-top:8px; }
+#wk7 .performance .mission-score { display:flex; flex-wrap:wrap; gap:8px; align-items:baseline; margin:12px 0; }
+#wk7 .performance .mission-score strong { font-size:clamp(42px,5.7vw,91px); letter-spacing:-.07em; line-height:.95; color:var(--accent); }
+#wk7 .performance .mission .track { height:8px; background:#52627a; }
+#wk7 .performance .adventure { border-top:1px solid #52627a; margin-top:auto; padding-top:18px; }
+#wk7 .performance .adventure p { margin:6px 0; color:#d5deed; }
+#wk7 .performance .member-head { display:flex; gap:9px; align-items:center; margin-bottom:6px; }
+#wk7 .performance .initial { border-radius:50%; background:var(--rule); width:32px; height:32px; display:grid; place-items:center; font-weight:750; }
+#wk7 .performance .member-head h2 { margin:0; }
+#wk7 .performance .member .goal { min-height:51px; }
+#wk7 .performance .progress-track, #wk7 .performance .goal .track i { background:var(--progress); }
+#wk7 .performance.light .signal[data-trained="true"] { color:#315b24; }
+#wk7 .performance .member .habits { display:flex; gap:4px 10px; flex-wrap:wrap; padding:7px 0; }
+#wk7 .performance .habits label { display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer; }
+#wk7 .performance .habits input { width:16px; min-height:16px; margin:0; accent-color:var(--progress); }
+#wk7 .performance .log-activity { width:100%; margin-top:auto; font-weight:650; cursor:pointer; }
+#wk7 .performance .footer-dock { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px; padding:8px; border:1px solid var(--rule); border-radius:16px; background:var(--panel); }
+#wk7 .performance .footer-dock p { margin:0 8px 0 auto; color:var(--muted); }
+#wk7 .performance.light .clock, #wk7 .performance.light .celebration h2 { color:var(--ink); }
+#wk7 .performance .profile-goals { display:grid; gap:7px; }
+@media(max-width:1050px) {
+  #wk7 .performance .ethos { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #wk7 .performance .wall-layout { grid-template-columns:1fr; }
+  #wk7 .performance .mission { display:block; }
+  #wk7 .performance .adventure { margin-top:16px; }
+}
+@media(max-width:680px) {
+  #wk7 .performance .ethos { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #wk7 .performance .member:nth-child(n) { grid-column:span 6; }
+}
+
+#wk7 .goal[hidden], #wk7 .performance.all-goals .habits { display:none; }
+#wk7 .performance.all-goals .member .goal { min-height:44px; gap:3px; }
+#wk7 .performance.all-goals .goal .line { grid-template-columns:minmax(0,1fr) auto; }
+#wk7 .performance.all-goals .goal .value { font-size:clamp(14px,1.38vw,23px); }
+#wk7 .performance.all-goals .goal-list { margin-bottom:8px; }
+@media(max-width:370px) {
+  #wk7 .performance.all-goals .goal .line { grid-template-columns:minmax(0,1fr); }
+}
+#wk7 dialog[aria-label="Replace exercise"] form > label {
+  display:grid; gap:4px; margin:12px 0;
+}
+#wk7 .recent-wins { border-top:1px solid #52627a; padding:12px 0; }
+#wk7 .recent-wins h3 { margin:0 0 7px; font-size:16px; }
+#wk7 .recent-wins ul { list-style:none; margin:0 0 8px; padding:0; color:#d5deed; }
+#wk7 .recent-wins li { margin:0 0 6px; }
+#wk7 .recent-wins b, #wk7 .recent-wins a { color:#fff; }
+</style>
+<div id="wk7"><main class="gym performance" aria-label="Warrior Kid Way family wall"></main></div>
+<script>
+{
+const root = document.getElementById('wk7');
+const names = ['Taylor','Heather','Will','Emma','Luke','Levi','Sarah'];
+const goals = [
+  {label:'Pushups',rule:'One unbroken set',unit:'reps',best:[35,22,18,29,12,24,16],target:[50,30,25,40,20,35,25]},
+  {label:'Pullups',rule:'One unbroken set',unit:'reps',best:[8,4,3,6,1,5,2],target:[12,8,5,10,3,8,4]},
+  {label:'Mile time',rule:'Fastest completed mile',unit:'m:ss',best:[502,567,601,521,662,548,619],target:[450,510,540,480,600,500,570],low:true},
+  {label:'Miles run',rule:'Total this calendar month',unit:'mi',best:[14,8.5,6,11,4,9,7],target:[25,15,10,20,8,16,12],sum:true},
+  {label:'Plank',rule:'One continuous hold',unit:'m:ss',best:[105,75,54,91,35,82,44],target:[150,100,75,120,60,110,60]},
+  {label:'Wall sit',rule:'One continuous hold',unit:'m:ss',best:[55,45,34,40,21,33,27],target:[90,75,60,65,40,55,50]},
+  {label:'Dead hang',rule:'One continuous hang',unit:'m:ss',best:names.map(() => 0),target:names.map(() => 30)},
+  {label:'Incline pushups',rule:'One unbroken set',unit:'reps',best:names.map(() => 0),target:names.map(() => 10)},
+  {label:'Assisted pullups',rule:'One unbroken set',unit:'reps',best:names.map(() => 0),target:names.map(() => 5)}
+];
+const assigned = names.map(() => [0,1,2,3,4,5]);
+const featuredGoals = names.map((_, p) => p === names.length - 1 ? 4 : 1);
+const retired = names.map(() => new Set());
+const format = (g,n) => g.unit === 'm:ss' ? Math.floor(n/60) + ':' + String(n%60).padStart(2,'0') : String(Math.round(n*100)/100);
+const logs = new Map();
+const active = new Set([1,4]);
+const friends = [];
+const recentWins = [
+  {name:'Sarah', detail:'Plank goal reached · 1:00 (sample)'},
+  {name:'Will', detail:'Pullup goal reached · 5 reps (sample)'}
+];
+const milestones = new Map();
+const metricKey = (person, index) => person * goals.length + index;
+const reachedTarget = (goal, result, target) => goal.low ? result <= target : result >= target;
+function parseResult(goal, raw) {
+  const time = /^(\d{1,4}):([0-5]\d)$/.exec(raw);
+  if (goal.unit === 'm:ss') return time ? Number(time[1]) * 60 + Number(time[2]) : 0;
+  const pattern = goal.sum ? /^\d+(\.\d{1,2})?$/ : /^\d+$/;
+  return pattern.test(raw) ? Number(raw) : 0;
+}
+const get = (p,i) => logs.get(p*goals.length+i) || [];
+const current = (p,i) => {
+  const g=goals[i], values=get(p,i);
+  if(g.sum) return (Math.round(g.best[p]*100) + values.reduce((sum, value) => sum + Math.round(value*100), 0)) / 100;
+  return (g.low ? Math.min : Math.max)(g.best[p],...values);
+};
+const renderers = [];
+root.querySelectorAll('.gym').forEach(wall => {
+  wall.innerHTML = `
+  <header class="chrome"><div><div class="eyebrow">Moss Family</div><div class="brand">Warrior Kid</div></div>
+  <nav aria-label="Gym apps"><span aria-current="page">Family wall</span> <button type="button" class="apps">Gym menu</button></nav></header>
+  <div class="grid"><aside class="pane rules"><div><div class="eyebrow">Moss Family</div><h2>Our rules</h2></div>
+    <ol><li>Show up.</li><li>Do honest reps.</li><li>Help each other.</li></ol>
+    <div class="family"><b></b> trained today</div></aside></div>
+  <p class="status" role="status">Sample results</p>
+  <dialog class="details" aria-label="Goal history and logging">
+    <h2></h2><p class="context"></p><div class="chart"></div>
+    <button type="button" class="time-goal" hidden>Start stopwatch</button><button type="button" class="close-history" hidden>Back to goals</button>
+    <form><label>Result <span class="unit"></span><input type="text" inputmode="none" autocomplete="off" required></label>
+    <div class="keypad"></div><p class="error" role="alert"></p>
+    <div class="actions"><button type="button" class="close">Close</button><button type="button" class="next-goal" hidden>Set next goal</button><button type="submit" class="primary">Save result</button></div></form>
+  </dialog>
+  <dialog class="celebration" aria-label="Goal reached">
+    <div class="confetti" aria-hidden="true"></div>
+    <h2></h2><p class="achievement"></p>
+    <form>
+      <label>What’s your next target?<input type="text" autocomplete="off" required></label>
+      <div class="keypad"></div>
+      <p class="next-error" role="alert"></p>
+      <div class="actions"><button type="button" class="later">Set it later</button><button type="submit" class="primary">Set next goal</button></div>
+    </form>
+  </dialog>
+  <dialog class="launcher" aria-label="Gym menu">
+    <h2>Gym menu</h2>
+    <div class="menu-list">
+      <button type="button" class="open-friends">Friends</button>
+      <button type="button" class="open-stopwatch">Stopwatch</button>
+      <div>Lifting Log <small>Needs setup</small></div>
+      <div>TV <small>Needs setup</small></div>
+      <div>Videos <small>Needs setup</small></div>
+    </div>
+    <button type="button" class="close-menu">Back to family wall</button>
+  </dialog>
+  <dialog class="friends" aria-label="Friends">
+    <h2>Friends</h2>
+    <ul></ul>
+    <form><label>Friend’s name<input required maxlength="50" autocomplete="off"></label>
+      <div class="actions"><button type="button" class="close-friends">Done</button><button type="submit" class="primary">Add friend</button></div>
+    </form>
+  </dialog>
+  <dialog class="stopwatch" aria-label="Stopwatch">
+    <h2></h2>
+    <p class="clock-phase" role="status"></p>
+    <div class="clock" aria-hidden="true">0:00</div>
+    <div class="actions"><button type="button" class="close-clock">Close</button><button type="button" class="primary clock-action">Start</button></div>
+  </dialog>`;
+  const dialog=wall.querySelector('.details');
+  const desk=wall.classList.contains('desk'), performance=wall.classList.contains('performance');
+  if(performance){
+    wall.classList.add('light');
+    wall.querySelector('.brand').textContent = 'Warrior Kid Way';
+    wall.querySelector('.rules').remove();
+    wall.querySelector('.grid').outerHTML = `<section class="ethos" aria-label="Our Way">
+      <div><small>Our Way</small><h2>Six things we do.</h2></div>
+      <div><h2>Train hard</h2><p>Strong bodies build strong minds.</p></div>
+      <div><h2>Study</h2><p>Learn one new thing every day.</p></div>
+      <div><h2>Fuel right</h2><p>Eat to perform, not to please.</p></div>
+      <div><h2>Own it</h2><p>No excuses. No blame. Fix it.</p></div>
+      <div><h2>Love</h2><p>Even when it’s hard.</p></div>
+      <div><h2>Serve</h2><p>Give more than you take.</p></div>
+    </section>
+    <div class="wall-layout">
+      <aside class="pane mission">
+        <div class="eyebrow">Family mission</div><h2>Push-ups this week</h2>
+        <div class="mission-score"><strong>642</strong><span>/ 1,000</span></div>
+        <div class="track" role="progressbar" aria-label="Weekly pushups" aria-valuemin="0" aria-valuenow="642" aria-valuemax="1000"><i style="width:64.2%"></i></div>
+        <p><b class="family-total"></b> trained today</p>
+        <section class="recent-wins" aria-label="Recent wins"><h3>Recent wins</h3><ul></ul></section><section class="adventure"><div class="eyebrow">Next adventure</div><h2>Mt. Carlyle</h2><p>36 days</p></section>
+      </aside>
+      <div class="grid"></div>
+    </div>
+    <nav class="footer-dock" aria-label="Family wall navigation">
+      <button type="button" class="dock-friends">Friends</button>
+      <button type="button" class="dock-apps">Apps</button>
+      <p>Sample mission and adventure</p>
+    </nav>`;
+    const header = wall.querySelector('.chrome nav');
+    const timerButton = document.createElement('button');
+    timerButton.type = 'button';
+    timerButton.className = 'primary';
+    timerButton.textContent = 'Start timer';
+    timerButton.onclick = () => openStopwatch();
+    header.prepend(timerButton);
+    const theme = document.createElement('button');
+    theme.type = 'button';
+    theme.textContent = 'Dark theme';
+    theme.onclick = () => {
+      const dark = wall.classList.toggle('dark');
+      wall.classList.toggle('light', !dark);
+      theme.textContent = dark ? 'Light theme' : 'Dark theme';
+    };
+    header.append(theme);
+    const layout = document.createElement('label');
+    layout.innerHTML = 'View <select><option value="overview">Overview</option><option value="all">All goals</option></select>';
+    const layoutSelect = layout.querySelector('select');
+    layoutSelect.addEventListener('change', () => {
+      const showAll = layoutSelect.value === 'all';
+      wall.classList.toggle('all-goals', showAll);
+      render();
+    });
+    header.append(layout);
+    const accent = document.createElement('label');
+    accent.innerHTML = 'Accent <select><option value="#caff45">Lime</option><option value="#52efff">Electric cyan</option><option value="#ff825f">Coral</option></select>';
+    const select = accent.querySelector('select');
+    select.addEventListener('change', () => wall.style.setProperty('--accent', select.value));
+    wall.querySelector('.chrome nav').prepend(accent);
+    wall.querySelector('[aria-current="page"]').remove();
+  }
+  if(desk){
+    const dock=document.createElement('nav'); dock.className='dock'; dock.setAttribute('aria-label','Gym shortcuts');
+    dock.innerHTML='<div class="eyebrow">Gym apps</div><button type="button">Lifting log ↗</button>';
+    wall.querySelector('.rules').append(dock);
+    wall.querySelector('.apps').hidden=true;
+    dock.querySelector('button').onclick=()=>wall.querySelector('.launcher').showModal();
+  }
+  const grid = wall.querySelector('.grid');
+  const apps=wall.querySelector('.launcher'), input=dialog.querySelector('input');
+  const status=wall.querySelector('.status'), error=dialog.querySelector('.error');
+  const celebration = wall.querySelector('.celebration');
+  const nextInput = celebration.querySelector('input');
+  const nextError = celebration.querySelector('.next-error');
+  let person, index;
+  function configureKeys(container, goal) {
+    container.querySelectorAll('.keypad button').forEach(button => {
+      button.hidden = (button.textContent === ':' && goal.unit !== 'm:ss') ||
+        (button.textContent === '.' && !goal.sum);
+    });
+  }
+  function promptNextGoal(goal) {
+    const completed = milestones.get(metricKey(person, index)).at(-1);
+    celebration.querySelector('h2').textContent = 'Kudos, ' + names[person] + '!';
+    celebration.querySelector('.achievement').textContent =
+      'Goal reached · ' + goal.label + ' · ' + format(goal, completed.target) + ' ' + goal.unit;
+    nextInput.value = '';
+    nextError.textContent = '';
+    nextInput.placeholder = goal.unit === 'm:ss' ? 'm:ss' : goal.unit;
+    configureKeys(celebration, goal);
+    const confetti = celebration.querySelector('.confetti');
+    confetti.replaceChildren();
+    for (let piece = 0; piece < 28; piece++) {
+      const chip = document.createElement('i');
+      chip.style.setProperty('--left', (piece * 29 % 100) + '%');
+      chip.style.setProperty('--delay', (piece * 37 % 350) + 'ms');
+      chip.style.setProperty('--drift', (piece * 23 % 81 - 40) + 'px');
+      chip.style.setProperty('--piece', ['var(--accent)', '#edf5be', '#89ebff', '#ff9c82'][piece % 4]);
+      confetti.append(chip);
+    }
+    celebration.showModal();
+  }
+  celebration.querySelector('.later').onclick = () => celebration.close();
+  celebration.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const goal = goals[index];
+    const value = parseResult(goal, nextInput.value.trim());
+    if (!Number.isFinite(value) || value <= 0) {
+      nextError.textContent = goal.unit === 'm:ss' ? 'Enter a time such as 8:22.' : 'Enter a valid positive target.';
+      return;
+    }
+    if (reachedTarget(goal, current(person, index), value)) {
+      nextError.textContent = goal.low ? 'Choose a target faster than your best.' : 'Choose a target above your current result.';
+      return;
+    }
+    goal.target[person] = value;
+    celebration.close();
+    renderers.forEach(update => update());
+    status.textContent = names[person] + ' · Next ' + goal.label.toLowerCase() + ' target set to ' + format(goal, value);
+  };
+  function open(p,i,historyOnly=false){
+    person=p; index=i;
+    const g=goals[i], best=current(p,i), target=g.target[p], saved=get(p,i);
+    dialog.querySelector('h2').textContent=names[p]+' · '+g.label;
+    dialog.querySelector('.context').textContent=g.rule+' · '+format(g,best)+' / '+format(g,target);
+    const seed=g.low ? [1.13,1.08,1.03,1] : [.52,.68,.87,1];
+    const baseline=(i >= 6 ? [0] : seed).map(f=>Math.round(g.best[p]*f*100)/100).map(n=>g.sum?n:Math.round(n));
+    let mileage = Math.round(g.best[p]*100);
+    const points = [...baseline, ...saved.map(value => {
+      if (!g.sum) return value;
+      mileage += Math.round(value*100);
+      return mileage / 100;
+    })];
+    const previousTargets = milestones.get(metricKey(p, i)) || [];
+    const lo=Math.min(target,...points,...previousTargets.map(item => item.target));
+    const hi=Math.max(target,...points,...previousTargets.map(item => item.target));
+    const x = point => 5 + point * 330 / Math.max(1, points.length - 1);
+    const y=n=>60-(n-lo)/(hi-lo||1)*48;
+    const ticks = previousTargets.map(item => {
+      const position = x(points.length - 1 - (saved.length - item.entry));
+      return '<path d="M ' + position + ' 62 v 6" stroke="var(--accent)" stroke-width="2"/>' +
+        '<circle cx="' + position + '" cy="' + y(item.target) + '" r="3" fill="var(--accent)"><title>Goal reached: ' +
+        format(g, item.target) + '</title></circle>';
+    });
+    const milestoneText = previousTargets.map(item => format(g, item.target)).join(' · ');
+    dialog.querySelector('.chart').innerHTML=`<div class="line"><small>${g.sum?'Month to date':'Recent results'} · ${g.unit}</small><small>Target ${format(g,target)}</small></div>
+      <svg viewBox="0 0 340 68" preserveAspectRatio="none" role="img" aria-label="Trend: ${points.map(n=>format(g,n)).join(', ')}">
+      <line x1="0" x2="340" y1="${y(target)}" y2="${y(target)}" stroke="var(--muted)" stroke-dasharray="4 4"/>
+      <polyline points="${points.map((v,j)=>[x(j),y(v)].join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2"/>${ticks.join("")}</svg>${milestoneText ? `<p class="milestones"><small>Targets reached · ${milestoneText}</small></p>` : ""}`;
+    dialog.querySelector('form').hidden = historyOnly;
+    const back = dialog.querySelector('.close-history');
+    back.hidden = !historyOnly;
+    back.onclick = () => { dialog.close(); openProfile(p); };
+    dialog.querySelector('.time-goal').hidden = historyOnly || g.unit !== 'm:ss';
+    dialog.querySelector('.unit').textContent='('+g.unit+')';
+    input.value=''; error.textContent='';
+    const nextButton = dialog.querySelector('.next-goal');
+    nextButton.hidden = previousTargets.at(-1)?.target !== target;
+    nextButton.onclick = () => {
+      dialog.close();
+      promptNextGoal(g);
+    };
+    configureKeys(dialog, g);
+    dialog.showModal();
+  }
+  for (const [container, field] of [[dialog, input], [celebration, nextInput]]) {
+    for (const key of ['1','2','3','4','5','6','7','8','9',':','0','.','Delete']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = key;
+      button.onclick = () => {
+        field.value = key === 'Delete' ? field.value.slice(0,-1) : (field.value + key).slice(0,8);
+      };
+      container.querySelector('.keypad').append(button);
+    }
+  }
+  wall.querySelector('.apps').onclick=()=>apps.showModal();
+  apps.querySelector('.close-menu').onclick = () => apps.close();
+  const friendsView = wall.querySelector('.friends');
+  const friendName = friendsView.querySelector('input');
+  function renderFriends() {
+    const list = friendsView.querySelector('ul');
+    list.replaceChildren();
+    for (const name of friends) {
+      const item = document.createElement('li');
+      item.textContent = name;
+      list.append(item);
+    }
+  }
+  function openFriends() {
+    renderFriends();
+    friendName.value = '';
+    friendsView.showModal();
+  }
+  apps.querySelector('.open-friends').onclick = openFriends;
+  if (performance) {
+    wall.querySelector('.dock-friends').onclick = openFriends;
+    wall.querySelector('.dock-apps').onclick = () => apps.showModal();
+  }
+  friendsView.querySelector('.close-friends').onclick = () => friendsView.close();
+  friendsView.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const name = friendName.value.trim();
+    if (!name) return;
+    friends.push(name);
+    friendName.value = '';
+    renderFriends();
+    friendName.focus();
+  };
+  const stopwatch = wall.querySelector('.stopwatch');
+  const clock = stopwatch.querySelector('.clock');
+  const phase = stopwatch.querySelector('.clock-phase');
+  const clockAction = stopwatch.querySelector('.clock-action');
+  const timeGoal = dialog.querySelector('.time-goal');
+  let timer, startedAt, elapsed, linkedGoal;
+  function openStopwatch(goal) {
+    linkedGoal = goal;
+    elapsed = 0;
+    stopwatch.querySelector('h2').textContent = goal ? names[person] + ' · ' + goal.label : 'Stopwatch';
+    clock.textContent = '0:00';
+    phase.textContent = 'Three-second countdown';
+    clockAction.textContent = 'Start';
+    stopwatch.showModal();
+  }
+  apps.querySelector('.open-stopwatch').onclick = () => openStopwatch();
+  timeGoal.onclick = () => openStopwatch(goals[index]);
+  stopwatch.querySelector('.close-clock').onclick = () => stopwatch.close();
+  stopwatch.addEventListener('close', () => window.clearInterval(timer));
+  clockAction.onclick = () => {
+    if (clockAction.textContent === 'Use time') {
+      input.value = format(linkedGoal, elapsed);
+      stopwatch.close();
+      return;
+    }
+    if (clockAction.textContent === 'Stop') {
+      window.clearInterval(timer);
+      elapsed = Math.floor((globalThis.performance.now() - startedAt) / 1000);
+      clock.textContent = format({unit:'m:ss'}, elapsed);
+      phase.textContent = clock.textContent + ' elapsed';
+      clockAction.textContent = linkedGoal && elapsed > 0 ? 'Use time' : 'Start';
+      return;
+    }
+    if (clockAction.textContent === 'Cancel countdown') {
+      window.clearInterval(timer);
+      clock.textContent = '0:00';
+      phase.textContent = 'Countdown canceled';
+      clockAction.textContent = 'Start';
+      return;
+    }
+    startedAt = globalThis.performance.now() + 3000;
+    const tick = () => {
+      const seconds = (globalThis.performance.now() - startedAt) / 1000;
+      if (seconds < 0) {
+        const remaining = String(Math.ceil(-seconds));
+        if (phase.textContent !== remaining) phase.textContent = remaining;
+        clock.textContent = remaining;
+        return;
+      }
+      if (clockAction.textContent !== 'Stop') phase.textContent = 'Start!';
+      clockAction.textContent = 'Stop';
+      clock.textContent = format({unit:'m:ss'}, Math.floor(seconds));
+    };
+    clockAction.textContent = 'Cancel countdown';
+    tick();
+    timer = window.setInterval(tick, 70);
+  };
+  dialog.querySelector('.close').onclick=()=>dialog.close();
+  const profile = document.createElement('dialog');
+  profile.setAttribute('aria-label', 'Member goals');
+  profile.innerHTML = '<h2></h2><div class="profile-goals"></div><p><button type="button">Back to family wall</button></p>';
+  profile.querySelector('p button').onclick = () => profile.close();
+  wall.append(profile);
+  const editor = document.createElement('dialog');
+  editor.setAttribute('aria-label', 'Replace exercise');
+  editor.innerHTML = '<h2>Replace exercise</h2><form><label>Current exercise <select class="old-exercise"></select></label><label>New exercise <select class="new-exercise"></select></label><label>Starting target<input class="replacement-target" required></label><p class="edit-error" role="alert"></p><div class="actions"><button type="button" class="cancel-edit">Cancel</button><button type="submit" class="primary">Replace exercise</button></div></form>';
+  wall.append(editor);
+  const oldExercise = editor.querySelector('.old-exercise');
+  const newExercise = editor.querySelector('.new-exercise');
+  const replacementTarget = editor.querySelector('.replacement-target');
+  let editingPerson;
+  function selectOption(select, index) {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = goals[index].label;
+    select.append(option);
+  }
+  function showStartingTarget() {
+    const goal = goals[Number(newExercise.value)];
+    replacementTarget.value = format(goal, goal.target[editingPerson]);
+    replacementTarget.placeholder = goal.unit;
+  }
+  newExercise.onchange = showStartingTarget;
+  editor.querySelector('.cancel-edit').onclick = () => editor.close();
+  editor.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const p = editingPerson;
+    const outgoing = Number(oldExercise.value);
+    const incoming = Number(newExercise.value);
+    const target = parseResult(goals[incoming], replacementTarget.value.trim());
+    if (!Number.isFinite(target) || target <= 0) {
+      editor.querySelector('.edit-error').textContent = 'Enter a positive target in ' + goals[incoming].unit + '.';
+      return;
+    }
+    assigned[p][assigned[p].indexOf(outgoing)] = incoming;
+    if (featuredGoals[p] === outgoing) featuredGoals[p] = incoming;
+    retired[p].add(outgoing);
+    retired[p].delete(incoming);
+    goals[incoming].target[p] = target;
+    renderers.forEach(update => update());
+    editor.close();
+    profile.close();
+    openProfile(p);
+  };
+  function openEditor(p) {
+    editingPerson = p;
+    oldExercise.replaceChildren();
+    newExercise.replaceChildren();
+    assigned[p].forEach(index => selectOption(oldExercise, index));
+    goals.forEach((_, index) => {
+      if (!assigned[p].includes(index)) selectOption(newExercise, index);
+    });
+    oldExercise.value = String(featuredGoals[p]);
+    showStartingTarget();
+    editor.querySelector('.edit-error').textContent = '';
+    editor.showModal();
+  }
+  function openProfile(p) {
+    profile.querySelector('h2').textContent = names[p] + ' · Goals';
+    const list = profile.querySelector('.profile-goals');
+    list.replaceChildren();
+    assigned[p].forEach(i => {
+      const goal = goals[i];
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = goal.label + ' · ' + format(goal, current(p,i)) + ' / ' + format(goal, goal.target[p]);
+      button.onclick = () => { profile.close(); open(p,i); };
+      list.append(button);
+    });
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.textContent = 'Replace exercise';
+    edit.onclick = () => openEditor(p);
+    list.append(edit);
+    if (retired[p].size) {
+      const heading = document.createElement('h3');
+      heading.textContent = 'Past exercises';
+      list.append(heading);
+      for (const i of retired[p]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = goals[i].label + ' history';
+        button.onclick = () => { profile.close(); open(p,i,true); };
+        list.append(button);
+      }
+    }
+    profile.showModal();
+  }
+  const panes=names.map((name,p)=>{
+    const pane=document.createElement('article'); pane.className='pane member';
+    const heading=document.createElement('h2'); heading.textContent=name; pane.append(heading);
+    if (performance) {
+      const head = document.createElement('div');
+      head.className = 'member-head';
+      const initial = document.createElement('span');
+      initial.className = 'initial';
+      initial.setAttribute('aria-hidden', 'true');
+      initial.textContent = name[0];
+      head.append(initial, heading);
+      pane.append(head);
+      const signal = document.createElement('span');
+      signal.className = 'signal';
+      pane.append(signal);
+    }
+    const list=document.createElement('div'); list.className='goal-list'; list.style.display = 'grid'; pane.append(list);
+    const buttons=goals.map((g,i)=>{
+      const b=document.createElement('button'); b.type='button'; b.className='goal';
+      b.onclick=()=>open(p,i); list.append(b); return b;
+    });
+    if (performance) {
+      const habits = document.createElement('div');
+      habits.className = 'habits';
+      for (const habit of ['Train', 'Study', 'Fuel', 'Own it']) {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = habit === 'Train' && active.has(p);
+        if (habit === 'Train') checkbox.dataset.train = '';
+        label.append(checkbox, habit);
+        habits.append(label);
+      }
+      pane.append(habits);
+      const log = document.createElement('button');
+      log.type = 'button';
+      log.className = 'log-activity';
+      log.textContent = '+ Log activity';
+      log.setAttribute('aria-label', 'Log activity for ' + name);
+      log.onclick = () => openProfile(p);
+      pane.append(log);
+    }
+    grid.append(pane); return buttons;
+  });
+  function render(){
+    wall.querySelector(performance ? '.family-total' : '.family b').textContent=active.size+' / '+names.length;
+    if (performance) {
+      const feed = wall.querySelector('.recent-wins ul');
+      feed.replaceChildren();
+      for (const win of recentWins.slice(0, 2)) {
+        const item = document.createElement('li');
+        const name = document.createElement('b');
+        name.textContent = win.name;
+        item.append(name, ' · ' + win.detail);
+        feed.append(item);
+      }
+    }
+    if(performance) wall.querySelectorAll('.signal').forEach((label,p)=>{label.dataset.trained=String(active.has(p)); label.textContent=active.has(p)?'Trained today':'No entry today';});
+    panes.forEach((buttons,p)=>buttons.forEach((b,i)=>{
+      b.hidden = !assigned[p].includes(i) || (performance && !wall.classList.contains('all-goals') && i !== featuredGoals[p]);
+      b.style.order = String(assigned[p].indexOf(i));
+      const g=goals[i], value=current(p,i), target=g.target[p];
+      const percent=Math.min(100,100*(g.low?target/value:value/target));
+      const reached=g.low?value<=target:value>=target;
+      b.setAttribute('aria-label',names[p]+' '+g.label+' '+format(g,value)+' of '+format(g,target)+' '+g.unit+(reached?', goal reached':''));
+      b.innerHTML=`<span class="line"><span>${g.label}</span><span class="value">${format(g,value)} <span>/ ${format(g,target)}</span>${reached?' ✓':''}</span></span><span class="track"><i style="width:${percent}%"></i></span>`;
+    }));
+  }
+  dialog.querySelector('form').onsubmit=event=>{
+    event.preventDefault();
+    const g = goals[index];
+    const value = parseResult(g, input.value.trim());
+    if(!Number.isFinite(value)||value<=0){error.textContent=g.unit==='m:ss'?'Enter a time such as 8:22.':'Enter a positive '+(g.sum?'distance.':'whole number.');return;}
+    const key = metricKey(person, index);
+    const target = g.target[person];
+    const alreadyReached = reachedTarget(g, current(person, index), target);
+    logs.set(key, [...get(person,index),value]);
+    const justReached = !alreadyReached && reachedTarget(g, current(person, index), target);
+    if (justReached) {
+      const history = milestones.get(key) || [];
+      history.push({ target, entry: get(person, index).length });
+      milestones.set(key, history);
+      recentWins.unshift({
+        name: names[person],
+        detail: g.label + ' goal reached · ' + format(g,target) + (g.unit === 'm:ss' ? '' : ' ' + g.unit)
+      });
+    }
+    active.add(person);
+    const checkmark = grid.querySelectorAll('[data-train]')[person];
+    if (checkmark) checkmark.checked = true;
+    dialog.close();
+    renderers.forEach(update=>update());
+    status.textContent='Saved '+format(g,value)+' '+(g.unit==='m:ss'?'':g.unit+' ')+'for '+names[person]+' · '+g.label;
+    if (justReached) promptNextGoal(g);
+  };
+  renderers.push(render); render();
+  if(globalThis.Tweak){
+    const settings={accent:getComputedStyle(wall).getPropertyValue('--accent').trim()};
+    const tweak=new Tweak({container:wall,onChange:()=>wall.style.setProperty('--accent',settings.accent)});
+    tweak.addColorPicker(settings,'accent',{label:'Accent color',reference:'--accent'});
+  }
+});
+}
+</script>
+
+</body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warrior Kid Way · Admin</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/admin.css">
+<script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+<header class="admin-top">
+  <div><strong id="admin-title">Warrior Kid Way</strong> <span class="muted">· Admin</span></div>
+  <nav aria-label="Admin sections">
+    <a href="#people">People and goals</a>
+    <a href="#home">Home and missions</a>
+    <a href="#apps">Apps and board</a>
+    <a href="#data">Data</a>
+  </nav>
+  <div class="top-right"><a href="/" target="_blank" rel="noopener">Open board preview ↗</a><button type="button" id="sign-out">Sign out</button></div>
+</header>
+<p id="flash" class="flash" role="status" aria-live="polite" hidden></p>
+<main id="admin-main">
+  <section id="people" class="panel" hidden></section>
+  <section id="home" class="panel" hidden></section>
+  <section id="apps" class="panel" hidden></section>
+  <section id="data" class="panel" hidden></section>
+</main>
+</body>
+</html>

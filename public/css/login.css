@@ -1,0 +1,19 @@
+.auth { max-width: 760px; margin: 0 auto; padding: clamp(16px, 4vw, 48px); }
+.auth header { display: flex; gap: 16px; align-items: center; margin-bottom: 24px; }
+.auth h1 { font-size: clamp(30px, 4vw, 44px); }
+.auth header p { margin: 4px 0 0; }
+.mark { width: 64px; height: 64px; border-radius: 16px; background: var(--navy); color: var(--on-navy); display: grid; place-items: center; }
+.mark svg { width: 36px; height: 36px; }
+.auth section { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: clamp(16px, 3vw, 32px); }
+.auth form > label, .auth .two > label { margin: 14px 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+fieldset { border: 1px solid var(--rule); border-radius: var(--radius-sm); margin: 14px 0; padding: 12px; }
+.choice label { display: flex; gap: 10px; align-items: center; margin: 8px 0; min-height: 44px; }
+.choice input { width: 22px; height: 22px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tabs [aria-selected="true"] { background: var(--navy); color: var(--on-navy); border-color: var(--navy); }
+.pair { max-width: 380px; margin: 0 auto; }
+.pair input { font-size: 32px; letter-spacing: .3em; text-align: center; }
+.small { font-size: 14px; }
+@media (max-width: 600px) { .two, .names { grid-template-columns: 1fr 1fr; } }

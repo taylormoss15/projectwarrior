@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warrior Kid Way · Sign in</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/login.css">
+<script type="module" src="/js/login.js"></script>
+</head>
+<body>
+<main class="auth">
+  <header>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 19 9 8l4 6 3-4 6 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div><h1 id="title">Warrior Kid Way</h1><p class="muted" id="subtitle">Private family gym board</p></div>
+  </header>
+
+  <section id="setup" hidden aria-labelledby="setup-title">
+    <h2 id="setup-title">First-time setup</h2>
+    <p class="muted">Create the admin password from a laptop. The setup token is the <code>SETUP_TOKEN</code> secret you set when deploying.</p>
+    <form id="setup-form" novalidate>
+      <label>Setup token<input name="setupToken" type="password" autocomplete="off" required></label>
+      <div class="two">
+        <label>Admin password (10+ characters)<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+        <label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required></label>
+      </div>
+      <label>Board PIN (optional, 4–8 digits)<input name="pin" inputmode="numeric" pattern="\d{4,8}" autocomplete="off"></label>
+      <p class="muted small">Leave the PIN empty to keep the gym display ready to use. With a PIN, the board locks after sleep or a manual lock.</p>
+      <div class="two">
+        <label>Board name<input name="boardName" value="Warrior Kid Way"></label>
+        <label>Family name<input name="familyName" value="The Moss Family"></label>
+      </div>
+      <label>Gym time zone<input name="timezone" list="zones" required></label>
+      <datalist id="zones"></datalist>
+      <fieldset>
+        <legend>Family positions (left to right, top row first)</legend>
+        <div class="names" id="names"></div>
+      </fieldset>
+      <p class="error" id="setup-error" role="alert"></p>
+      <div class="actions"><button class="primary" type="submit">Create admin and continue</button></div>
+    </form>
+  </section>
+
+  <section id="signin" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-pair" aria-selected="true" aria-controls="pair">Pair this board</button>
+      <button type="button" role="tab" id="tab-admin" aria-selected="false" aria-controls="admin">Admin sign-in</button>
+    </div>
+    <div id="pair" role="tabpanel" aria-labelledby="tab-pair">
+      <p>On a laptop, open <strong class="admin-url"></strong>, then choose <em>Apps and board → Pair a board</em>. Enter the 6-digit code here.</p>
+      <form id="pair-form" class="pair">
+        <label>Pairing code<input id="pair-code" inputmode="none" autocomplete="off" maxlength="6" required></label>
+        <div id="pair-keypad"></div>
+        <p class="error" id="pair-error" role="alert"></p>
+        <div class="actions"><button class="primary" type="submit">Pair board</button></div>
+      </form>
+    </div>
+    <div id="admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+      <form id="login-form">
+        <label>Admin password<input name="password" type="password" autocomplete="current-password" required></label>
+        <fieldset class="choice">
+          <legend>Open</legend>
+          <label><input type="radio" name="device" value="admin" checked> Desktop admin on this computer</label>
+          <label><input type="radio" name="device" value="board"> Sign in this device as the family board</label>
+        </fieldset>
+        <p class="error" id="login-error" role="alert"></p>
+        <div class="actions"><button class="primary" type="submit">Sign in</button></div>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>

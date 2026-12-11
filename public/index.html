@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" class="theme-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warrior Kid Way</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/board.css">
+<script type="module" src="/js/board.js"></script>
+</head>
+<body>
+<div class="wall" id="wall" aria-busy="true">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 19 9 8l4 6 3-4 6 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+      <div><h1 id="board-name">Warrior Kid Way</h1><p id="family-name"></p></div>
+    </div>
+    <div class="top-actions">
+      <div class="segmented" role="group" aria-label="Home view">
+        <button type="button" data-view="overview" aria-pressed="true">Overview</button>
+        <button type="button" data-view="all" aria-pressed="false">All goals</button>
+      </div>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-pressed="false">Dark theme</button>
+      <button type="button" id="start-timer" class="primary timer-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 13V9M9 2h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Start timer</button>
+      <div class="when"><span id="today-date"></span><strong id="clock-time"></strong></div>
+    </div>
+  </header>
+
+  <section class="ethos" aria-label="Our Way" id="ethos"></section>
+
+  <main class="wall-layout">
+    <aside class="mission" aria-label="Family mission" id="mission"></aside>
+    <div class="cards" id="cards" aria-label="Family goals"></div>
+  </main>
+
+  <nav class="dock" aria-label="Family wall navigation">
+    <div class="dock-adventure" id="dock-adventure"></div>
+    <div class="dock-links">
+      <button type="button" data-page="home" aria-current="page">Home</button>
+      <button type="button" data-page="milestones">Milestones</button>
+      <button type="button" data-page="adventures">Adventures</button>
+      <button type="button" data-page="review">Review</button>
+      <button type="button" data-page="calendar">Calendar</button>
+      <button type="button" data-page="friends">Friends</button>
+      <button type="button" data-page="apps">Apps</button>
+      <button type="button" data-page="settings">Settings</button>
+    </div>
+    <button type="button" class="sleep-btn" id="sleep-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Sleep</button>
+  </nav>
+  <p class="sample-note" id="sample-note" hidden>Sample data</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Undo</button></div>
+
+<!-- Goal history and logging -->
+<dialog id="goal-dialog" class="sheet" aria-labelledby="goal-title">
+  <div class="dialog-head">
+    <div><h2 id="goal-title"></h2><p id="goal-rule" class="muted"></p></div>
+    <button type="button" class="close-x" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="goal-summary" id="goal-summary"></div>
+  <div class="chart-wrap">
+    <div class="chart-head"><small id="chart-scope"></small>
+      <div class="segmented small" role="group" aria-label="Date range" id="range-buttons">
+        <button type="button" data-range="30" aria-pressed="true">30 days</button>
+        <button type="button" data-range="90" aria-pressed="false">90 days</button>
+        <button type="button" data-range="365" aria-pressed="false">1 year</button>
+        <button type="button" data-range="0" aria-pressed="false">All</button>
+      </div>
+    </div>
+    <div id="goal-chart"></div>
+    <details class="targets-list"><summary>Target history</summary><ul id="target-history"></ul></details>
+  </div>
+  <button type="button" id="next-goal-btn" class="navy" hidden>Set next goal</button>
+  <form id="entry-form" novalidate>
+    <div class="entry-row">
+      <label id="entry-label">Result <span id="entry-unit"></span>
+        <input id="entry-input" type="text" inputmode="none" autocomplete="off" required>
+      </label>
+      <button type="button" id="goal-stopwatch" class="navy" hidden>Stopwatch</button>
+    </div>
+    <p id="edit-banner" class="edit-banner" hidden></p>
+    <div id="entry-keypad"></div>
+    <p class="error" id="entry-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" data-close>Close</button>
+      <button type="button" id="cancel-edit" hidden>Cancel edit</button>
+      <button type="submit" class="primary" id="save-result">Save result</button>
+    </div>
+  </form>
+  <div id="checkin-box" hidden>
+    <p class="error" id="checkin-error" role="alert"></p>
+    <div class="actions"><button type="button" data-close>Close</button><button type="button" class="primary" id="checkin-btn">Check in today</button></div>
+  </div>
+  <div id="readonly-box" hidden><p class="muted">Past exercise · history only.</p><div class="actions"><button type="button" id="back-to-profile">Back to goals</button></div></div>
+  <details class="history"><summary>Recent results · edit or undo</summary><ul id="history-list"></ul></details>
+</dialog>
+
+<!-- Celebration and next target -->
+<dialog id="celebrate-dialog" class="sheet celebrate" aria-labelledby="celebrate-title">
+  <div class="confetti" aria-hidden="true"></div>
+  <h2 id="celebrate-title"></h2>
+  <p id="celebrate-text" class="achievement"></p>
+  <form id="next-form" novalidate>
+    <label>What’s your next target? <span id="next-unit"></span><input id="next-input" inputmode="none" autocomplete="off" required></label>
+    <div id="next-keypad"></div>
+    <p class="error" id="next-error" role="alert"></p>
+    <div class="actions"><button type="button" id="later-btn">Set it later</button><button type="submit" class="primary">Set next goal</button></div>
+  </form>
+</dialog>
+
+<!-- Log activity: one person's goals, saved workouts and past exercises -->
+<dialog id="profile-dialog" class="wide" aria-labelledby="profile-title">
+  <div class="dialog-head"><h2 id="profile-title"></h2><button type="button" class="close-x" data-close aria-label="Close">✕</button></div>
+  <div id="profile-body"></div>
+</dialog>
+
+<dialog id="replace-dialog" aria-labelledby="replace-title">
+  <h2 id="replace-title">Replace exercise</h2>
+  <form id="replace-form" novalidate>
+    <label id="outgoing-label">Current exercise<select id="outgoing"></select></label>
+    <label>New exercise<select id="incoming"></select></label>
+    <fieldset id="custom-fields" hidden>
+      <legend>Custom exercise</legend>
+      <label>Name<input id="custom-name" maxlength="60" autocomplete="off"></label>
+      <label>Measurement rule<input id="custom-rule" maxlength="120" placeholder="One unbroken set" autocomplete="off"></label>
+      <div class="two">
+        <label>Units<select id="custom-unit"><option value="reps">Reps</option><option value="seconds">Time (m:ss)</option><option value="hundredths_mile">Miles</option><option value="checkin">Check-in days</option></select></label>
+        <label>Scoring<select id="custom-direction"><option value="higher">Higher is better</option><option value="lower">Lower is better</option></select></label>
+      </div>
+    </fieldset>
+    <label>Starting target <span id="replace-unit"></span><input id="replace-target" inputmode="none" autocomplete="off" required></label>
+    <div id="replace-keypad"></div>
+    <p class="error" id="replace-error" role="alert"></p>
+    <div class="actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary" id="replace-submit">Replace exercise</button></div>
+  </form>
+</dialog>
+
+<dialog id="workout-dialog" class="wide" aria-labelledby="workout-title">
+  <div class="dialog-head"><div><h2 id="workout-title"></h2><p class="muted">Confirm the plan as performed, or adjust reps and load set by set. Untick a set you skipped.</p></div>
+    <button type="button" class="close-x" data-close aria-label="Close">✕</button></div>
+  <form id="workout-form" novalidate>
+    <div id="workout-sets" class="workout-sets"></div>
+    <p class="error" id="workout-error" role="alert"></p>
+    <div class="actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary" id="workout-save">Save performed sets</button></div>
+  </form>
+</dialog>
+
+<dialog id="stopwatch-dialog" class="sheet" aria-labelledby="stopwatch-title">
+  <h2 id="stopwatch-title">Stopwatch</h2>
+  <p class="clock-phase" id="clock-phase" role="status" aria-live="assertive"></p>
+  <div class="clock" id="clock" aria-hidden="true">0:00</div>
+  <div class="actions centered">
+    <button type="button" id="clock-close">Close</button>
+    <button type="button" id="clock-reset" hidden>Reset</button>
+    <button type="button" class="primary btn-big" id="clock-action">Start</button>
+  </div>
+</dialog>
+
+<dialog id="friends-dialog" class="wide" aria-labelledby="friends-title">
+  <div class="dialog-head"><h2 id="friends-title">Friends</h2><button type="button" class="close-x" data-close aria-label="Close">✕</button></div>
+  <p class="muted">Friends have their own goals and history. They never change the seven family cards or the family count.</p>
+  <ul class="friend-list" id="friend-list"></ul>
+  <form id="friend-form" class="inline-form" novalidate>
+    <label>Add a friend<input id="friend-name" maxlength="50" autocomplete="off" required></label>
+    <button type="submit" class="primary">Add friend</button>
+  </form>
+  <p class="error" id="friend-error" role="alert"></p>
+</dialog>
+
+<dialog id="apps-dialog" aria-labelledby="apps-title">
+  <h2 id="apps-title">Apps</h2>
+  <div class="menu-list" id="apps-list"></div>
+  <div class="actions"><button type="button" data-close class="navy">← Family Wall</button></div>
+</dialog>
+
+<div class="overlay page" id="page" hidden role="region" aria-labelledby="page-title">
+  <div class="page-bar"><button type="button" class="navy back-home">← Family Wall</button><h2 id="page-title"></h2></div>
+  <div class="page-body" id="page-body"></div>
+</div>
+
+<div class="overlay app-panel" id="app-panel" hidden>
+  <div class="page-bar"><button type="button" class="primary back-home" id="panel-back">← Family Wall</button><h2 id="panel-title"></h2></div>
+  <iframe id="panel-frame" title="App" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" allow="fullscreen; autoplay; encrypted-media"></iframe>
+</div>
+
+<div class="overlay sleep" id="sleep" hidden><p>Tap anywhere to wake</p></div>
+
+<div class="overlay lock" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <form id="lock-form" class="lock-box" novalidate>
+    <h2 id="lock-title">Enter board PIN</h2>
+    <input id="lock-input" type="password" inputmode="none" autocomplete="off" aria-label="PIN" maxlength="8">
+    <div id="lock-keypad"></div>
+    <p class="error" id="lock-error" role="alert"></p>
+    <button type="submit" class="primary btn-big">Unlock</button>
+  </form>
+</div>
+</body>
+</html>

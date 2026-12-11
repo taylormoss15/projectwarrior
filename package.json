@@ -1,0 +1,20 @@
+{
+  "name": "warrior-kid-way",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --ip 0.0.0.0",
+    "db:migrate:local": "wrangler d1 migrations apply warrior-kid-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply warrior-kid-db --remote",
+    "db:seed:local": "wrangler d1 execute warrior-kid-db --local --file=seed/sample-data.sql",
+    "db:reset:local": "rm -rf .wrangler/state && npm run db:migrate:local && npm run db:seed:local",
+    "test:unit": "node --test test/unit/*.test.js",
+    "test:e2e": "node --test --test-concurrency=1 test/e2e/*.test.js",
+    "test": "npm run test:unit && npm run test:e2e",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
