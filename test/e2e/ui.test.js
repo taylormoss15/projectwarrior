@@ -311,6 +311,49 @@ test('training mode walks two people through their workouts at the same time', a
   await boardPage.click('#profile-dialog [data-close]');
 });
 
+test('build a plan from goals on the board, edit it, and train a hold', async () => {
+  boardPage.on('dialog', (d) => d.accept());
+  await card('Levi').locator('.log-btn').click();
+  await boardPage.click('#profile-dialog button:has-text("Plan from goals")');
+  await boardPage.waitForSelector('#plan-dialog[open] #plan-notes:not([hidden])');
+  assert.match(await boardPage.textContent('#plan-title'), /Levi · Plan from goals/);
+  assert.match(await boardPage.textContent('#plan-notes'), /Pushups: 4 × \d+ is 60% of best/);
+  assert.ok(await boardPage.locator('.plan-row').count() >= 3);
+  // Tweak: one more set of pushups, then save.
+  const pushRow = boardPage.locator('.plan-row', { has: boardPage.locator('input[value="Pushups"]') });
+  const setsBefore = Number(await pushRow.locator('input[aria-label$="sets"]').inputValue());
+  await pushRow.locator('button[aria-label^="Increase"][aria-label$="sets"]').click();
+  await boardPage.click('#plan-save');
+  await boardPage.waitForSelector(`#profile-dialog[open] button:has-text("Levi's plan")`);
+  assert.match(await boardPage.textContent('#profile-dialog'), new RegExp(`Pushups ${setsBefore + 1}×`));
+  // Edit: rename and add a hold exercise.
+  await boardPage.click(`#profile-dialog button[aria-label="Edit Levi's plan"]`);
+  await boardPage.fill('#plan-name', 'Levi strength');
+  await boardPage.click('#plan-add');
+  const last = boardPage.locator('.plan-row').last();
+  await last.locator('input[aria-label$="name"]').fill('Side plank');
+  await last.locator('select[aria-label$="type"]').selectOption('hold');
+  await boardPage.click('#plan-save');
+  await boardPage.waitForSelector('#profile-dialog[open] button:has-text("Levi strength")');
+  assert.match(await boardPage.textContent('#profile-dialog'), /Side plank \d+×0:30/);
+  // Train it: a hold step has its own countdown.
+  await boardPage.click('#profile-dialog button[aria-label="Train Levi strength step by step"]');
+  await boardPage.waitForSelector('#training:not([hidden]) .lane');
+  const lane = boardPage.locator('.lane', { has: boardPage.locator('h3', { hasText: 'Levi' }) });
+  for (let i = 0; i < 40 && !(await lane.locator('.lane-hold').count()); i++) {
+    await lane.locator('button:has-text("Skip set")').click();
+  }
+  assert.ok(await lane.locator('.lane-hold').count(), 'reached a hold step');
+  await lane.locator('button:has-text("Start")').click();
+  assert.match(await lane.locator('button.lane-main.navy').textContent(), /Stop hold/);
+  await lane.locator('button:has-text("Stop hold")').click();
+  await lane.locator('button:has-text("Done ✓")').click();
+  await lane.locator('button[aria-label="End Levi\'s training"]').click();
+  await boardPage.waitForSelector('.lane-empty');
+  boardPage.removeAllListeners('dialog');
+  await boardPage.click('#training .back-home');
+});
+
 test('replace Will’s pullups with a 20-second dead hang; pullups stay under Past exercises', async () => {
   await card('Will').locator('.log-btn').click();
   await boardPage.click('#profile-dialog button:has-text("Replace exercise")');

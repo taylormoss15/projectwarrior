@@ -247,7 +247,7 @@ test('saved workout: admin template, board logs 8/8/6, template unchanged, not o
   assert.equal(t.status, 200);
   const profile = (await board(`/api/people/${taylor}`)).data;
   const tpl = profile.templates.find((x) => x.name === 'Leg day');
-  assert.deepEqual(tpl.exercises, [{ exercise: 'Squat', sets: 3, reps: 8, load: 245, unit: 'lb', rest: null }]);
+  assert.deepEqual(tpl.exercises, [{ exercise: 'Squat', sets: 3, reps: 8, hold: null, load: 245, unit: 'lb', rest: null, step: null }]);
   const sets = [8, 8, 6].map((reps, i) => ({ exercise: 'Squat', set: i + 1, reps, load: 245, unit: 'lb' }));
   const w = await board('/api/workouts', { method: 'POST', body: { submissionId: 'w-1', personId: taylor, templateId: tpl.id, sets } });
   assert.equal(w.status, 200);
@@ -255,9 +255,44 @@ test('saved workout: admin template, board logs 8/8/6, template unchanged, not o
   const after = (await board(`/api/people/${taylor}`)).data;
   assert.deepEqual(after.workouts[0].sets.map((s) => s.reps), [8, 8, 6]);
   assert.equal(after.workouts.length, 1);
-  assert.deepEqual(after.templates.find((x) => x.id === tpl.id).exercises[0], { exercise: 'Squat', sets: 3, reps: 8, load: 245, unit: 'lb', rest: null });
+  assert.deepEqual(after.templates.find((x) => x.id === tpl.id).exercises[0], { exercise: 'Squat', sets: 3, reps: 8, hold: null, load: 245, unit: 'lb', rest: null, step: null });
   const s = await state();
   assert.ok(!JSON.stringify(s.family).includes('Squat'), 'workout stays off the family cards');
+});
+
+test('plan from goals, board-side workout editing, holds and auto-progress', async () => {
+  const emma = await personId('Emma');
+  const goals = (await state()).family.find((p) => p.name === 'Emma').goals;
+  const pushups = goals.find((g) => g.metricId === 'pushups');
+  const plan = (await board(`/api/plans/suggest?personId=${emma}`)).data;
+  assert.equal(plan.name, "Emma's plan");
+  const names = plan.exercises.map((x) => x.exercise);
+  assert.ok(names.includes('Pushups') && names.includes('Plank'));
+  assert.ok(!names.includes('Mile time') && !names.includes('Miles run'), 'runs stay goals');
+  assert.equal(plan.exercises.find((x) => x.exercise === 'Pushups').reps, Math.max(2, Math.round(pushups.current * 0.6)));
+  assert.ok(plan.exercises.find((x) => x.exercise === 'Plank').hold > 0);
+  assert.ok(plan.notes.length >= names.length);
+  // Save it from the board, then tweak it.
+  const created = await board('/api/templates', { method: 'POST', body: { personId: emma, name: plan.name, exercises: plan.exercises } });
+  assert.equal(created.status, 200, JSON.stringify(created.data));
+  const tweaked = [{ exercise: 'Goblet squat', sets: 2, reps: 10, load: 20, unit: 'lb', rest: 60, step: 2.5 }, { exercise: 'Plank', sets: 2, hold: '0:30', rest: 45, step: 5 }];
+  assert.equal((await board(`/api/templates/${created.data.id}`, { method: 'PUT', body: { name: 'Emma strength', exercises: tweaked } })).status, 200);
+  let tpl = (await board(`/api/people/${emma}`)).data.templates.find((t) => t.id === created.data.id);
+  assert.equal(tpl.name, 'Emma strength');
+  assert.deepEqual(tpl.exercises.map((x) => [x.exercise, x.reps, x.hold, x.load, x.step]), [['Goblet squat', 10, null, 20, 2.5], ['Plank', null, 30, null, 5]]);
+  assert.equal((await board('/api/templates', { method: 'POST', body: { personId: emma, name: 'Bad', exercises: [{ exercise: 'Squat', sets: 3 }] } })).status, 400);
+  // A full session at plan moves the plan up; a short one does not.
+  const full = [1, 2].map((set) => ({ exercise: 'Goblet squat', set, reps: 10, load: 20, unit: 'lb' })).concat([1, 2].map((set) => ({ exercise: 'Plank', set, hold: 31 })));
+  const r = await board('/api/workouts', { method: 'POST', body: { submissionId: 'emma-1', personId: emma, templateId: tpl.id, sets: full } });
+  assert.deepEqual(r.data.progressed.map((c) => c.text), ['20 → 22.5 lb', '0:30 → 0:35']);
+  const short = [{ exercise: 'Goblet squat', set: 1, reps: 10, load: 22.5 }, { exercise: 'Plank', set: 1, hold: 35 }];
+  assert.deepEqual((await board('/api/workouts', { method: 'POST', body: { submissionId: 'emma-2', personId: emma, templateId: tpl.id, sets: short } })).data.progressed, []);
+  tpl = (await board(`/api/people/${emma}`)).data.templates.find((t) => t.id === tpl.id);
+  assert.deepEqual([tpl.exercises[0].load, tpl.exercises[1].hold], [22.5, 35]);
+  const history = (await board(`/api/people/${emma}`)).data.workouts;
+  assert.equal(history.find((w) => w.sets.some((x) => x.hold === 31)).sets.length, 4, 'holds stored in history');
+  assert.equal((await board(`/api/templates/${tpl.id}`, { method: 'DELETE' })).status, 200);
+  assert.ok(!(await board(`/api/people/${emma}`)).data.templates.some((t) => t.id === tpl.id));
 });
 
 test('saved workouts keep a rest time per exercise; times accept microwave digits', async () => {

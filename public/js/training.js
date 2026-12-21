@@ -6,6 +6,7 @@
 import { el, newSubmissionId } from './api.js';
 import { formatValue } from './units.js';
 import { beep, say, alarm } from './sound.js';
+import { exSummary } from './workouts.js';
 
 const KEY = 'wk-training-v1';
 const DEFAULT_REST = 90;
@@ -23,20 +24,21 @@ function buildSteps(template) {
   const steps = [];
   for (const ex of template.exercises) {
     for (let set = 1; set <= ex.sets; set++) {
-      steps.push({ exercise: ex.exercise, set, sets: ex.sets, reps: ex.reps, load: ex.load, unit: ex.unit || 'lb', rest: Number.isFinite(ex.rest) ? ex.rest : DEFAULT_REST });
+      steps.push({ exercise: ex.exercise, set, sets: ex.sets, reps: ex.reps, hold: ex.hold || null, load: ex.load, unit: ex.unit || 'lb', rest: Number.isFinite(ex.rest) ? ex.rest : DEFAULT_REST });
     }
   }
   return steps;
 }
 
 const loadText = (load, unit) => (load === null || load === undefined || load === '' ? '' : ` @ ${load} ${unit}`);
-const stepText = (s) => `${s.exercise} · set ${s.set} of ${s.sets} · ${s.reps} reps${loadText(s.load, s.unit)}`;
+const amountText = (s) => (s.hold ? `hold ${formatValue('seconds', s.hold)}` : `${s.reps} reps`);
+const stepText = (s) => `${s.exercise} · set ${s.set} of ${s.sets} · ${amountText(s)}${loadText(s.load, s.unit)}`;
 
 // Planned values, but carry forward a load the person changed on an earlier set of the same exercise.
 function prefill(lane) {
   const step = lane.steps[lane.index];
   const earlier = [...lane.results].reverse().find((r) => r.done && r.exercise === step.exercise);
-  return { reps: step.reps, load: earlier && earlier.load !== null ? earlier.load : step.load };
+  return { reps: step.reps, hold: step.hold, load: earlier && earlier.load !== null && earlier.load !== undefined ? earlier.load : step.load };
 }
 
 function stepper(value, step, label) {
@@ -48,6 +50,18 @@ function stepper(value, step, label) {
 }
 
 function restLeft(lane) { return Math.max(0, Math.ceil((lane.restEndsAt - Date.now()) / 1000)); }
+function holdLeft(lane) { return Math.max(0, Math.ceil((lane.holdEndsAt - Date.now()) / 1000)); }
+
+// Hold countdown for planks, wall sits and hangs: 3-2-1 beeps, alarm at zero.
+function toggleHold(lane) {
+  if (lane.holdEndsAt && lane.holdEndsAt > Date.now()) { lane.holdEndsAt = 0; persist(); render(); return; }
+  lane.holdEndsAt = Date.now() + lane.steps[lane.index].hold * 1000;
+  lane.holdAlerted = false;
+  beep(1046, 250);
+  say(`${lane.personName}, go`);
+  persist();
+  render();
+}
 
 function renderLane(lane) {
   const done = lane.results.filter((r) => r.done).length;
@@ -81,13 +95,17 @@ function renderLane(lane) {
         el('button', { type: 'button', class: 'primary', text: 'Skip rest', onclick: () => { lane.restEndsAt = 0; persist(); render(); } }))));
   } else {
     const pre = prefill(lane);
-    const reps = stepper(pre.reps, 1, `${lane.personName} reps`);
+    const isHold = !!step.hold;
+    const reps = isHold ? stepper(pre.hold, 5, `${lane.personName} hold seconds`) : stepper(pre.reps, 1, `${lane.personName} reps`);
     const loadIn = stepper(pre.load, 5, `${lane.personName} load in ${step.unit}`);
+    const holding = lane.holdEndsAt && lane.holdEndsAt > Date.now();
     box.append(el('div', { class: 'lane-step' },
       el('p', { class: 'lane-big', text: step.exercise }),
-      el('p', { class: 'lane-set', text: `Set ${step.set} of ${step.sets} · plan ${step.reps} reps${loadText(step.load, step.unit)}` }),
+      el('p', { class: 'lane-set', text: `Set ${step.set} of ${step.sets} · plan ${amountText(step)}${loadText(step.load, step.unit)}` }),
+      isHold ? el('p', { class: 'lane-hold', text: formatValue('seconds', holding ? holdLeft(lane) : step.hold) }) : null,
+      isHold ? el('button', { type: 'button', class: 'navy lane-main', text: holding ? 'Stop hold' : `▶ Start ${formatValue('seconds', step.hold)} hold`, onclick: () => toggleHold(lane) }) : null,
       el('div', { class: 'lane-fields' },
-        el('label', {}, 'Reps', reps.node),
+        el('label', {}, isHold ? 'Held (seconds)' : 'Reps', reps.node),
         el('label', {}, `Load (${step.unit})`, loadIn.node)),
       el('button', { type: 'button', class: 'primary lane-main', text: 'Done ✓', onclick: () => completeSet(lane, reps.input.value, loadIn.input.value) }),
       el('div', { class: 'lane-row' },
@@ -116,11 +134,12 @@ function render() {
 
 function completeSet(lane, repsRaw, loadRaw) {
   const step = lane.steps[lane.index];
-  const reps = Number(repsRaw);
+  const amount = Number(repsRaw);
   const load = loadRaw === '' ? null : Number(loadRaw);
-  if (!Number.isInteger(reps) || reps <= 0) { deps.toast(`${lane.personName}: enter whole reps above zero.`); return; }
+  if (!Number.isInteger(amount) || amount <= 0) { deps.toast(`${lane.personName}: enter ${step.hold ? 'seconds held' : 'whole reps'} above zero.`); return; }
   if (load !== null && (!Number.isFinite(load) || load < 0)) { deps.toast(`${lane.personName}: enter a valid load.`); return; }
-  lane.results[lane.index] = { exercise: step.exercise, set: step.set, reps, load, unit: step.unit, done: true };
+  lane.holdEndsAt = 0;
+  lane.results[lane.index] = { exercise: step.exercise, set: step.set, reps: step.hold ? null : amount, hold: step.hold ? amount : null, load, unit: step.unit, done: true };
   lane.index += 1;
   beep(880, 120);
   if (lane.index < lane.steps.length && step.rest > 0) { lane.restEndsAt = Date.now() + step.rest * 1000; lane.alerted = false; }
@@ -148,7 +167,7 @@ function backSet(lane) {
 }
 
 async function saveLane(lane) {
-  const sets = lane.results.filter((r) => r && r.done).map(({ exercise, set, reps, load, unit }) => ({ exercise, set, reps, load, unit }));
+  const sets = lane.results.filter((r) => r && r.done).map(({ exercise, set, reps, hold, load, unit }) => ({ exercise, set, reps, hold, load, unit }));
   if (!sets.length) {
     if (!confirm(`No sets done yet for ${lane.personName}. End without saving?`)) return;
     lanes = lanes.filter((l) => l.id !== lane.id);
@@ -159,7 +178,7 @@ async function saveLane(lane) {
     const r = await deps.call('/api/workouts', { method: 'POST', body: { submissionId: lane.submissionId, personId: lane.personId, templateId: lane.templateId, sets } });
     lanes = lanes.filter((l) => l.id !== lane.id);
     persist(); render();
-    deps.toast(r.message || `Saved ${lane.personName}'s workout`);
+    deps.toast(deps.progressMessage(r));
   } catch (err) { deps.toast(err.message); }
 }
 
@@ -203,13 +222,15 @@ async function pickWorkout(person) {
   const list = $('#train-pick-list');
   $('#train-pick-title').textContent = `${person.name} · pick a workout`;
   if (!profile.templates.length) {
-    list.replaceChildren(el('p', { class: 'muted', text: `${person.name} has no saved workouts yet. Create one in desktop admin under People and goals → Saved workouts.` }),
+    list.replaceChildren(el('p', { class: 'muted', text: `${person.name} has no saved workouts yet.` }),
+      el('button', { type: 'button', class: 'navy', onclick: () => { deps.closeDialog($('#train-pick')); deps.openPlan(person); } },
+        el('span', { text: '✨ Build a plan from goals' }), el('small', { text: 'review it, then Save' })),
       el('button', { type: 'button', text: '← Back', onclick: openPicker }));
     return;
   }
   list.replaceChildren(...profile.templates.map((t) => el('button', { type: 'button', onclick: () => { deps.closeDialog($('#train-pick')); startLane(person, t); } },
     el('span', { text: t.name }),
-    el('small', { text: t.exercises.map((x) => `${x.exercise} ${x.sets}×${x.reps}${loadText(x.load, x.unit)}`).join(' · ') }))),
+    el('small', { text: t.exercises.map(exSummary).join(' · ') }))),
   el('button', { type: 'button', text: '← Back', onclick: openPicker }));
 }
 
@@ -217,6 +238,19 @@ async function pickWorkout(person) {
 function tick() {
   let changed = false;
   for (const lane of lanes) {
+    if (lane.holdEndsAt) {
+      const left = holdLeft(lane);
+      const node = document.querySelector(`[data-lane="${lane.id}"] .lane-hold`);
+      if (node) node.textContent = formatValue('seconds', left);
+      if (left <= 3 && left > 0 && lane.lastHoldBeep !== left) { lane.lastHoldBeep = left; beep(660, 100); }
+      if (left === 0 && !lane.holdAlerted) {
+        lane.holdAlerted = true;
+        lane.holdEndsAt = 0;
+        changed = true;
+        alarm();
+        say(`${lane.personName}, time. Nice hold!`);
+      }
+    }
     if (!lane.restEndsAt) continue;
     const left = restLeft(lane);
     const node = document.querySelector(`[data-lane="${lane.id}"] .rest-left`);

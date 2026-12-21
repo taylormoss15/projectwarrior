@@ -149,6 +149,19 @@
   </form>
 </dialog>
 
+<dialog id="plan-dialog" class="wide plan" aria-labelledby="plan-title">
+  <div class="dialog-head">
+    <h2 id="plan-title">New workout</h2>
+    <div class="plan-head-actions"><button type="button" data-close>Cancel</button><button type="button" class="primary" id="plan-save">Save workout</button></div>
+  </div>
+  <label class="plan-name-field">Workout name<input id="plan-name" maxlength="60" autocomplete="off"></label>
+  <div class="plan-notes" id="plan-notes" hidden></div>
+  <datalist id="plan-ex-names"></datalist>
+  <div id="plan-rows" class="plan-rows"></div>
+  <p class="error" id="plan-error" role="alert"></p>
+  <div class="actions"><button type="button" class="danger" id="plan-delete" hidden>Delete workout</button><span class="spacer"></span><button type="button" id="plan-add">+ Exercise</button></div>
+</dialog>
+
 <dialog id="stopwatch-dialog" class="sheet" aria-labelledby="stopwatch-title">
   <div class="dialog-head">
     <h2 id="stopwatch-title">Stopwatch</h2>

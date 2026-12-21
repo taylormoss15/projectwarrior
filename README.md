@@ -168,7 +168,19 @@ No laptop needed for everyday goal changes:
   - Several people can train at once, each in their own column, and the board calls out "Taylor, rest over" by name.
   - Training survives a reload or a trip back to the Family Wall, and the button shows **Training (2)** while people are mid-workout.
   - **Finish & save** stores only the sets marked done, in the person's workout history.
-- **Training plans** are each person's saved workouts, set up in admin (**People and goals → Saved workouts**) with sets, reps, load and rest per exercise. **Quick log** still records a whole workout at once.
+- **Training plans** are each person's saved workouts. Build and edit them on the board (**+ Log activity → ✨ Plan from goals**, **+ New workout**, or **Edit**) or in admin. Each exercise is reps or a timed hold, with sets, optional weight, rest and **Auto +**. **Quick log** still records a whole workout at once.
+
+### How generated plans work
+
+**✨ Plan from goals** builds a starting workout from each goal's current best (or its target when there's no best yet). The rules are fixed, so the same goals always give the same plan:
+
+| Goal | Plan | Auto + after a full session |
+| --- | --- | --- |
+| Reps (pushups, pullups…) | 4 × 60% of best; 5 singles when the best is 3 or less | +1 rep |
+| Holds (plank, wall sit, dead hang) | 3 holds at 70% of best, rounded to 5 s, at least 0:10 | +5 s |
+| Lifts in pounds | 3 × 5 at 75% of best, rounded to 5 lb | +5 lb (+2.5 lb under 50 lb) |
+
+With no best yet, a plan starts from the target: 40% of the target reps, half the target hold, or half the target weight. Mile time, miles run and check-in challenges stay goals only. The editor shows why each number was chosen, and you can change anything before saving. When every planned set of an exercise is done at or above the plan, that exercise moves up by its **Auto +** step for next time, and the save message says so (for example "Next time: Squat 245 → 250 lb"). Exercises with Auto + off never change on their own.
 
 ## Open the desktop admin
 

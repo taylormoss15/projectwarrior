@@ -7,6 +7,7 @@ import {
 import { HttpError, getMeta, setMeta, getVersion, getSettings, putSetting, nowIso, newId, bumpVersion } from './store.js';
 import { handleBoard } from './routes-board.js';
 import { handleAdmin } from './routes-admin.js';
+import { PlanError } from './plans.js';
 
 const PUBLIC_PATHS = new Set(['/login', '/css/base.css', '/css/login.css', '/js/login.js', '/js/keypad.js', '/favicon.svg']);
 const DEFAULT_NAMES = ['Taylor', 'Heather', 'Will', 'Emma', 'Luke', 'Levi', 'Sarah'];
@@ -211,6 +212,7 @@ export default {
       return await pages(request, env, url);
     } catch (err) {
       if (err instanceof HttpError) return json({ error: err.message, ...(err.extra || {}) }, err.status);
+      if (err instanceof PlanError) return json({ error: err.message }, 400);
       console.error(err);
       return json({ error: 'Something went wrong. Try again.' }, 500);
     }

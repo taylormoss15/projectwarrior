@@ -231,12 +231,14 @@ function templatesCard() {
   const openEditor = (t) => {
     const name = input({ value: t?.name || '', maxlength: 60, 'aria-label': 'Workout name' });
     const rows = el('div');
-    const addRow = (x = { exercise: '', sets: 3, reps: 8, load: '', unit: 'lb', rest: 90 }) => {
+    const addRow = (x = { exercise: '', sets: 3, reps: 8, hold: null, load: '', unit: 'lb', rest: 90, step: null }) => {
       const r = el('div', { class: 'ex-row' },
         field('Exercise', input({ value: x.exercise, class: 'ex-name' })), field('Sets', input({ value: x.sets, class: 'ex-sets', inputmode: 'numeric' })),
-        field('Reps', input({ value: x.reps, class: 'ex-reps', inputmode: 'numeric' })), field('Load', input({ value: x.load ?? '', class: 'ex-load', inputmode: 'decimal' })),
+        field('Reps', input({ value: x.reps ?? '', class: 'ex-reps', inputmode: 'numeric', placeholder: 'or hold' })),
+        field('Hold', input({ value: x.hold ? formatValue('seconds', x.hold) : '', class: 'ex-hold', placeholder: '0:45' })), field('Load', input({ value: x.load ?? '', class: 'ex-load', inputmode: 'decimal' })),
         field('Unit', input({ value: x.unit, class: 'ex-unit' })),
         field('Rest', input({ value: x.rest === null || x.rest === undefined ? '' : formatValue('seconds', x.rest), class: 'ex-rest', placeholder: '1:30' })),
+        field('Auto +', input({ value: x.step ?? '', class: 'ex-step', inputmode: 'decimal', placeholder: 'off' })),
         el('button', { type: 'button', text: 'Remove', onclick: () => r.remove() }));
       rows.append(r);
     };
@@ -244,7 +246,9 @@ function templatesCard() {
     put(editor, el('form', { class: 'card', onsubmit: async (e) => {
       e.preventDefault();
       const exercises = [...rows.querySelectorAll('.ex-row')].map((r) => ({
-        exercise: r.querySelector('.ex-name').value, sets: Number(r.querySelector('.ex-sets').value), reps: Number(r.querySelector('.ex-reps').value),
+        exercise: r.querySelector('.ex-name').value, sets: Number(r.querySelector('.ex-sets').value),
+        reps: r.querySelector('.ex-hold').value.trim() ? null : Number(r.querySelector('.ex-reps').value), hold: r.querySelector('.ex-hold').value.trim() || null,
+        step: r.querySelector('.ex-step').value.trim() || null,
         load: r.querySelector('.ex-load').value === '' ? null : Number(r.querySelector('.ex-load').value), unit: r.querySelector('.ex-unit').value,
         rest: r.querySelector('.ex-rest').value.trim(),
       }));
@@ -259,7 +263,7 @@ function templatesCard() {
   };
   const table = el('table', {}, el('tbody', {}, ...list.map((t) => el('tr', {},
     el('td', {}, el('strong', { text: t.name })),
-    el('td', { text: t.exercises.map((x) => `${x.exercise} · ${x.sets} sets × ${x.reps} reps${x.load !== null ? ` at ${x.load} ${x.unit}` : ''}`).join('; ') }),
+    el('td', { text: t.exercises.map((x) => `${x.exercise} · ${x.sets} sets × ${x.hold ? `${formatValue('seconds', x.hold)} hold` : `${x.reps} reps`}${x.load !== null && x.load !== undefined ? ` at ${x.load} ${x.unit}` : ''}${x.step ? ` · auto +${x.step}` : ''}`).join('; ') }),
     el('td', {}, el('button', { type: 'button', text: 'Edit', onclick: () => openEditor(t) }), ' ',
       el('button', { type: 'button', class: 'danger', text: 'Archive', onclick: async () => { await call(`/api/admin/templates/${t.id}`, { method: 'DELETE' }); flash('Archived'); await load(); } }))))));
   return el('div', { class: 'card' }, el('h3', { text: 'Saved workouts' }),
@@ -289,7 +293,7 @@ function historyCard() {
             await call(`/api/results/${x.id}${x.deleted ? '/restore' : ''}`, { method: x.deleted ? 'POST' : 'DELETE', body: x.deleted ? {} : undefined }); flash('Saved'); await show();
           } }))));
     }
-    const workouts = el('ul', {}, ...r.workouts.map((w) => el('li', { text: `${w.day} · ${w.name}${w.deleted ? ' (deleted)' : ''}: ` + w.sets.map((s) => `${s.exercise} set ${s.set} ${s.reps} reps${s.load !== null ? ` @ ${s.load} ${s.unit}` : ''}`).join(', ') })));
+    const workouts = el('ul', {}, ...r.workouts.map((w) => el('li', { text: `${w.day} · ${w.name}${w.deleted ? ' (deleted)' : ''}: ` + w.sets.map((s) => `${s.exercise} set ${s.set} ${s.hold ? `${formatValue('seconds', s.hold)} hold` : `${s.reps} reps`}${s.load !== null && s.load !== undefined ? ` @ ${s.load} ${s.unit}` : ''}`).join(', ') })));
     put(body, el('table', {}, el('thead', {}, el('tr', {}, ...['Date', 'Exercise', 'Value', 'Type', ''].map((h) => el('th', { text: h })))), tb),
       el('h3', { text: 'Workout history', style: 'margin-top:16px' }), r.workouts.length ? workouts : el('p', { class: 'muted', text: 'No workouts logged.' }));
   };

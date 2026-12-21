@@ -340,3 +340,26 @@ fieldset { border: 1px solid var(--rule); border-radius: 12px; }
 .lane-next li { margin: 2px 0; }
 .lane-done { text-align: center; display: grid; gap: 10px; }
 #dock-training.active { background: var(--accent); color: var(--on-accent); }
+
+/* Workout editor on the board */
+dialog.plan { width: min(1320px, calc(100vw - 24px)); }
+.plan-head-actions { display: flex; gap: 8px; }
+.plan-head-actions button { min-height: 56px; padding: 8px 22px; font-size: 18px; }
+.plan-name-field { margin: 10px 0; font-weight: 600; max-width: 520px; }
+.plan-notes { background: var(--track); border-radius: 14px; padding: 10px 16px; margin: 6px 0 10px; }
+.plan-notes ul { margin: 6px 0; padding-left: 20px; }
+.plan-notes p { margin: 4px 0; }
+.plan-rows { display: grid; gap: 10px; }
+.plan-row { display: grid; grid-template-columns: minmax(150px, 1.5fr) 100px 150px 170px 160px 100px 90px 52px; gap: 8px; align-items: end; border-top: 1px solid var(--rule); padding-top: 10px; }
+.plan-row label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.plan-row label > input, .plan-row label > select { margin-top: 4px; min-height: 52px; font-size: 17px; }
+.plan-row .stepper { margin-top: 4px; grid-template-columns: 44px 1fr 44px; }
+.plan-row .stepper input { min-height: 52px; font-size: 18px; }
+.plan-row .stepper button { min-height: 52px; }
+.plan-row .stepper[hidden] { display: none; }
+.plan-row .plan-name input { color: var(--ink); }
+@media (max-width: 1200px) { .plan-row { grid-template-columns: 1fr 1fr 1fr 1fr; } .plan-row .plan-name { grid-column: 1 / -1; } }
+.goal-line.two { grid-template-columns: 1fr 1fr; }
+.goal-line.two > button { text-align: left; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 56px; }
+.goal-line.two > button span:last-child { color: inherit; opacity: .75; font-size: 14px; }
+.lane-hold { font-size: clamp(64px, 7vw, 120px); font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; color: var(--progress); line-height: 1; margin: 0; }

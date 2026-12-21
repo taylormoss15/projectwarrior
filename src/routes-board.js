@@ -1,6 +1,8 @@
 // Everyday board API: available to an unlocked paired board or a signed-in admin.
 import { parseValue, reaches, isBetter, formatWithUnit, UNITS } from '../public/js/units.js';
 import { trendPoints, targetTicks, goalSummary, aggregate } from './logic.js';
+import { cleanSet, suggestPlan, progressTemplate } from './plans.js';
+import { saveTemplate } from './routes-admin.js';
 import {
   HttpError, nowIso, newId, bumpVersion, getSettings, tzOf, getPerson, getMetric, metricView, pairData,
   completionUpdates, boardState, personProfile, localDate, weekStart, addDays, putSetting,
@@ -298,21 +300,26 @@ async function saveWorkout(db, body) {
     ? await db.prepare('SELECT * FROM workout_templates WHERE id = ? AND person_id = ?').bind(body.templateId, person.id).first()
     : null;
   if (body.templateId && !template) throw new HttpError(404, 'Saved workout not found.');
-  const sets = (Array.isArray(body.sets) ? body.sets : []).map((s, i) => {
-    const reps = Number(s.reps), load = s.load === '' || s.load === null || s.load === undefined ? null : Number(s.load);
-    if (!Number.isInteger(reps) || reps <= 0 || reps > 1000) throw new HttpError(400, `Set ${i + 1}: enter whole reps greater than zero.`);
-    if (load !== null && (!Number.isFinite(load) || load < 0 || load > 5000)) throw new HttpError(400, `Set ${i + 1}: enter a valid load.`);
-    return { exercise: text(s.exercise, 60) || 'Exercise', set: Number(s.set) || i + 1, reps, load, unit: text(s.unit, 10) || 'lb' };
-  });
+  const sets = (Array.isArray(body.sets) ? body.sets : []).map(cleanSet);
   if (!sets.length) throw new HttpError(400, 'Confirm at least one performed set.');
   const id = newId('w');
   const now = nowIso();
-  await db.batch([
+  const stmts = [
     db.prepare('INSERT INTO workout_sessions (id, submission_id, person_id, template_id, name, sets, performed_at, saved_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(id, submissionId, person.id, template?.id ?? null, template?.name || text(body.name, 60) || 'Workout', JSON.stringify(sets), parsePerformedAt(body.performedAt), now),
-    bumpVersion(db),
-  ]);
-  return { ok: true, id, message: `Saved ${template?.name || 'workout'} for ${person.name} · ${sets.length} sets` };
+  ];
+  // Progressive overload: exercises with an auto-increase move up a step once every
+  // planned set was done as planned. Past sessions keep what was actually performed.
+  let progressed = [];
+  if (template) {
+    const { exercises, changes } = progressTemplate(JSON.parse(template.exercises), sets);
+    if (changes.length) {
+      progressed = changes;
+      stmts.push(db.prepare('UPDATE workout_templates SET exercises = ?, updated_at = ? WHERE id = ?').bind(JSON.stringify(exercises), now, template.id));
+    }
+  }
+  await db.batch([...stmts, bumpVersion(db)]);
+  return { ok: true, id, progressed, message: `Saved ${template?.name || 'workout'} for ${person.name} · ${sets.length} sets` };
 }
 
 async function friendWrite(db, id, body) {
@@ -445,6 +452,24 @@ export async function handleBoard(request, env, url, access) {
     if (['overview', 'all'].includes(body.view)) board.view = body.view;
     await db.batch([putSetting(db, 'board', board), bumpVersion(db)]);
     return { ok: true };
+  }
+  if (path === '/api/plans/suggest' && method === 'GET') {
+    const prof = await personProfile(db, url.searchParams.get('personId'));
+    const plan = suggestPlan(prof.goals);
+    return { name: `${prof.person.name}'s plan`, ...plan };
+  }
+  if (path === '/api/templates' && method === 'POST') {
+    await getPerson(db, body.personId);
+    return saveTemplate(db, null, body);
+  }
+  if ((m = path.match(/^\/api\/templates\/([\w-]+)$/))) {
+    const t = await db.prepare('SELECT * FROM workout_templates WHERE id = ? AND archived = 0').bind(m[1]).first();
+    if (!t) throw new HttpError(404, 'Saved workout not found.');
+    if (method === 'PUT') return saveTemplate(db, t.id, body);
+    if (method === 'DELETE') {
+      await db.batch([db.prepare('UPDATE workout_templates SET archived = 1 WHERE id = ?').bind(t.id), bumpVersion(db)]);
+      return { ok: true };
+    }
   }
   if (path === '/api/review' && method === 'GET') return review(db, url.searchParams.get('week'));
   if (path === '/api/calendar' && method === 'GET') return calendar(db, url.searchParams.get('month'));

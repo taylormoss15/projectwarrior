@@ -33,7 +33,7 @@ th { font-size: 13px; color: var(--muted); font-weight: 700; }
 .flash.bad { background: var(--danger); }
 .errors { color: var(--danger); font-weight: 600; }
 .code { font-size: 48px; font-weight: 800; letter-spacing: .25em; font-variant-numeric: tabular-nums; }
-.ex-row { display: grid; grid-template-columns: 2fr 80px 80px 100px 80px 90px auto; gap: 8px; margin: 6px 0; align-items: end; }
+.ex-row { display: grid; grid-template-columns: 2fr 70px 80px 80px 90px 70px 80px 70px auto; gap: 8px; margin: 6px 0; align-items: end; }
 .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; background: var(--track); font-size: 12px; font-weight: 700; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } .ex-row { grid-template-columns: 1fr 1fr; } }

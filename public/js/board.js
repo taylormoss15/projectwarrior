@@ -5,6 +5,8 @@ import { buildKeypad } from './keypad.js';
 import { renderChart } from './chart.js';
 import { beep, say, alarm, soundOn, setSound, minutesText } from './sound.js';
 import { initTraining, openTraining, startLane } from './training.js';
+import { initPlanEditor, openPlanEditor } from './plan-editor.js';
+import { exSummary, setText } from './workouts.js';
 
 const $ = (s) => document.querySelector(s);
 // append/replaceChildren print null as text; drop empty children first.
@@ -639,18 +641,25 @@ async function openProfile(personId) {
     past.append(el('button', { type: 'button', onclick: () => openReplace('restore', g) }, el('span', { text: `Restore ${g.name}` }), el('span', { text: '↺' })));
   }
   const templates = el('div', { class: 'stack' });
+  const goalNames = profile.goals.map((g) => g.name);
   for (const t of profile.templates) {
-    const summary = t.exercises.map((x) => `${x.exercise} ${x.sets}×${x.reps}${x.load !== null ? ` @ ${x.load} ${x.unit}` : ''}`).join(' · ');
-    templates.append(el('div', { class: 'goal-line' },
+    const summary = t.exercises.map(exSummary).join(' · ');
+    templates.append(el('div', { class: 'goal-line plan-line' },
       el('button', { type: 'button', 'aria-label': `Train ${t.name} step by step`, onclick: () => { closeDialog(profileDialog); startLane(p, t); } },
         el('span', { text: `▶ ${t.name}` }), el('span', { text: summary })),
-      el('button', { type: 'button', class: 'small', text: 'Quick log', 'aria-label': `Quick log ${t.name}`, onclick: () => openWorkout(t) })));
+      el('button', { type: 'button', class: 'small', text: 'Quick log', 'aria-label': `Quick log ${t.name}`, onclick: () => openWorkout(t) }),
+      el('button', { type: 'button', class: 'small', text: 'Edit', 'aria-label': `Edit ${t.name}`, onclick: () => { closeDialog(profileDialog); openPlanEditor({ person: p, template: t, goalNames }); } })));
   }
-  if (!profile.templates.length) templates.append(el('p', { class: 'muted', text: 'No saved workouts yet. Create them in desktop admin.' }));
+  if (!profile.templates.length) templates.append(el('p', { class: 'muted', text: 'No saved workouts yet. Build one from goals or start from scratch.' }));
+  templates.append(el('div', { class: 'goal-line two' },
+    el('button', { type: 'button', class: 'navy', onclick: () => { closeDialog(profileDialog); openPlanEditor({ person: p, generate: true, goalNames }).catch((err) => toast(err.message)); } },
+      el('span', { text: '✨ Plan from goals' }), el('span', { text: 'built from bests and targets' })),
+    el('button', { type: 'button', onclick: () => { closeDialog(profileDialog); openPlanEditor({ person: p, goalNames }); } },
+      el('span', { text: '+ New workout' }), el('span', { text: '' }))));
   const log = el('ul', { class: 'workout-log' });
   for (const w of profile.workouts.slice(0, 6)) {
     log.append(el('li', {}, el('b', { text: `${w.name} · ${w.day}` }), el('br'),
-      w.sets.map((s) => `${s.exercise} ${s.reps}${s.load !== null ? ` @ ${s.load} ${s.unit}` : ''}`).join(' · ')));
+      w.sets.map(setText).join(' · ')));
   }
   if (!profile.workouts.length) log.append(el('li', { class: 'muted', text: 'No workouts logged yet.' }));
   body.append(el('div', { class: 'profile-grid' },
@@ -747,6 +756,11 @@ function stepper(value, step, label) {
     el('button', { type: 'button', text: '−', 'aria-label': `Decrease ${label}`, onclick: () => bump(-step) }), input,
     el('button', { type: 'button', text: '+', 'aria-label': `Increase ${label}`, onclick: () => bump(step) })) };
 }
+function progressMessage(r) {
+  const base = r.message || 'Workout saved';
+  return r.progressed?.length ? `${base} · Next time: ${r.progressed.map((c) => `${c.exercise} ${c.text}`).join(', ')}` : base;
+}
+
 function openWorkout(template) {
   closeDialog(profileDialog);
   workoutCtx = { template, submissionId: newSubmissionId(), rows: [] };
@@ -756,14 +770,14 @@ function openWorkout(template) {
   for (const ex of template.exercises) {
     for (let s = 1; s <= ex.sets; s++) {
       const label = `${ex.exercise} set ${s}`;
-      const reps = stepper(ex.reps, 1, `${label} reps`);
+      const reps = ex.hold ? stepper(ex.hold, 5, `${label} hold in seconds`) : stepper(ex.reps, 1, `${label} reps`);
       const load = stepper(ex.load, 5, `${label} load in ${ex.unit}`);
       const done = el('input', { type: 'checkbox', checked: true, 'aria-label': `${label} performed` });
       const row = el('div', { class: 'set-row' }, el('span', { class: 'ex', text: ex.exercise }), el('span', { text: `Set ${s}` }), reps.node,
         el('div', { class: 'load' }, load.node, el('small', { text: ex.unit })), el('label', { class: 'done' }, done, 'Done'));
       done.addEventListener('change', () => row.classList.toggle('skipped', !done.checked));
       box.append(row);
-      workoutCtx.rows.push({ exercise: ex.exercise, set: s, unit: ex.unit, reps: reps.input, load: load.input, done });
+      workoutCtx.rows.push({ exercise: ex.exercise, set: s, unit: ex.unit, hold: !!ex.hold, reps: reps.input, load: load.input, done });
     }
   }
   $('#workout-error').textContent = '';
@@ -771,11 +785,12 @@ function openWorkout(template) {
 }
 $('#workout-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const sets = workoutCtx.rows.filter((r) => r.done.checked).map((r) => ({ exercise: r.exercise, set: r.set, unit: r.unit, reps: Number(r.reps.value), load: r.load.value === '' ? null : Number(r.load.value) }));
+  const sets = workoutCtx.rows.filter((r) => r.done.checked).map((r) => ({ exercise: r.exercise, set: r.set, unit: r.unit,
+    reps: r.hold ? null : Number(r.reps.value), hold: r.hold ? Number(r.reps.value) : null, load: r.load.value === '' ? null : Number(r.load.value) }));
   try {
     const r = await call('/api/workouts', { method: 'POST', body: { submissionId: workoutCtx.submissionId, personId: profile.person.id, templateId: workoutCtx.template.id, sets } });
     closeDialog(workoutDialog);
-    toast(r.message || 'Workout saved');
+    toast(progressMessage(r));
     await openProfile(profile.person.id);
   } catch (err) { $('#workout-error').textContent = err.message; }
 });
@@ -1007,8 +1022,10 @@ for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () =>
 window.addEventListener('online', () => checkVersion(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
 
+initPlanEditor({ call, toast, openDialog, closeDialog, onSaved: async (personId) => { await openProfile(personId); } });
 initTraining({
-  call, toast, getState: () => state, openDialog, closeDialog,
+  call, toast, getState: () => state, openDialog, closeDialog, progressMessage,
+  openPlan: (person) => openPlanEditor({ person, generate: true }).catch((err) => toast(err.message)),
   onChange: (n) => {
     const b = $('#dock-training');
     b.textContent = n ? `Training (${n})` : 'Training';
