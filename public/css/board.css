@@ -278,3 +278,28 @@ fieldset { border: 1px solid var(--rule); border-radius: 12px; }
 .view-all .goal-row { min-height: 44px; }
 .view-all .goal-row .name { font-size: clamp(14px, .95vw, 19px); }
 .view-all .log-btn { min-height: 48px; margin-top: 4px; }
+
+/* Pop-ups fit the screen without scrolling: on landscape screens the goal details sit on
+   the left and the entry keypad on the right, and touch targets scale with screen height. */
+.keypad button { min-height: clamp(50px, 7.2vh, 70px); }
+.entry-row input { min-height: clamp(52px, 7.5vh, 64px); font-size: clamp(26px, 3.6vh, 34px); }
+.entry-row button { min-height: clamp(52px, 7.5vh, 64px); }
+.chart svg { height: clamp(110px, 19vh, 190px); }
+@media (min-width: 900px) and (orientation: landscape) {
+  #goal-dialog { width: min(1240px, calc(100vw - 24px)); }
+  #goal-dialog[open] { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); column-gap: clamp(16px, 2vw, 32px); align-items: start; }
+  #goal-dialog > .dialog-head { grid-column: 1 / -1; }
+  #goal-dialog > :not(.dialog-head):not(#entry-form):not(#checkin-box):not(#readonly-box) { grid-column: 1; }
+  #goal-dialog > #entry-form, #goal-dialog > #checkin-box, #goal-dialog > #readonly-box { grid-column: 2; grid-row: 2 / span 6; }
+  #goal-dialog .entry-row { margin-top: 0; }
+  #goal-dialog .goal-summary { margin-top: 0; }
+
+  #replace-dialog { width: min(1040px, calc(100vw - 24px)); }
+  #replace-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); column-gap: clamp(16px, 2vw, 32px); align-items: start; }
+  #replace-form > #outgoing-label, #replace-form > label:has(#incoming), #replace-form > #custom-fields { grid-column: 1; }
+  #replace-form > label:has(#replace-target), #replace-form > #replace-keypad, #replace-form > #replace-error, #replace-form > .actions { grid-column: 2; }
+  #replace-form > label:has(#replace-target) { grid-row: 1; margin-top: 10px; }
+  #replace-form > #replace-keypad { grid-row: 2 / span 2; }
+  #replace-form > #replace-error { grid-row: 4; }
+  #replace-form > .actions { grid-row: 5; }
+}

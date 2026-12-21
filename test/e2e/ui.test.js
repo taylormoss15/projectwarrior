@@ -145,6 +145,25 @@ test('every card fits completely on common TV screen sizes', async () => {
   await boardPage.setViewportSize({ width: 1920, height: 1080 });
 });
 
+test('result entry and add-exercise pop-ups fit without scrolling', async () => {
+  const scrolls = (sel) => boardPage.evaluate((s) => { const d = document.querySelector(s); return d.scrollHeight > d.clientHeight + 1; }, sel);
+  for (const [w, h] of [[1920, 1080], [1536, 864], [1280, 720]]) {
+    await boardPage.setViewportSize({ width: w, height: h });
+    await openRow('Taylor', 'Plank');
+    assert.equal(await scrolls('#goal-dialog'), false, `goal entry ${w}×${h}`);
+    const save = await boardPage.locator('#save-result').boundingBox();
+    assert.ok(save.y + save.height <= h, `Save visible ${w}×${h}`);
+    await boardPage.click('#goal-dialog [data-close]');
+    await card('Taylor').locator('.log-btn').click();
+    await boardPage.click('#profile-dialog button:has-text("Add exercise")');
+    await boardPage.selectOption('#incoming', '__custom');
+    assert.equal(await scrolls('#replace-dialog'), false, `add exercise ${w}×${h}`);
+    await boardPage.click('#replace-dialog [data-close]');
+    await boardPage.click('#profile-dialog [data-close]');
+  }
+  await boardPage.setViewportSize({ width: 1920, height: 1080 });
+});
+
 test('touch logging: 37 pushups, toast with Undo, then keyboard entry reaches 50 with kudos', async () => {
   await openRow('Taylor', 'Pushups');
   await pressKeys('#entry-keypad', ['3', '7']);
