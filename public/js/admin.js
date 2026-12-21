@@ -208,7 +208,7 @@ async function saveGrid() {
 function libraryCard() {
   const name = input({ maxlength: 60 });
   const rule = input({ maxlength: 120, placeholder: 'One unbroken set' });
-  const unit = el('select', {}, ...Object.entries({ reps: 'Reps', seconds: 'Time (m:ss)', hundredths_mile: 'Miles', checkin: 'Check-in days' }).map(([v, t]) => el('option', { value: v, text: t })));
+  const unit = el('select', {}, ...Object.entries({ reps: 'Reps', seconds: 'Time (m:ss)', pounds: 'Weight (lb)', hundredths_mile: 'Miles', checkin: 'Check-in days' }).map(([v, t]) => el('option', { value: v, text: t })));
   const direction = el('select', {}, el('option', { value: 'higher', text: 'Higher is better' }), el('option', { value: 'lower', text: 'Lower is better' }));
   const aggregation = el('select', {}, el('option', { value: 'best', text: 'Personal best' }), el('option', { value: 'month_sum', text: 'Monthly total' }));
   return el('details', { class: 'card' }, el('summary', {}, el('strong', { text: 'Exercise library' })),

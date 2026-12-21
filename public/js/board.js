@@ -36,6 +36,28 @@ document.addEventListener('click', (e) => {
   if (!inside) d.close();
 });
 
+// Fit the 1920×1080 wall design to the TV's actual browser area so every card shows
+// completely, whatever the TV's scaling. Phones and narrow screens keep the scrolling layout.
+let screenScale = 1;
+function fitToScreen() {
+  const wall = document.querySelector('#wall');
+  const w = window.innerWidth, h = window.innerHeight;
+  if (w >= 1100 && w >= h) {
+    screenScale = Math.min(1, w / 1920, h / 1080); // only ever shrink; larger screens have room
+    wall.classList.add('scaled');
+    wall.style.zoom = String(screenScale);
+    wall.style.width = `${w / screenScale}px`;
+    wall.style.height = `${h / screenScale}px`;
+  } else {
+    screenScale = 1;
+    wall.classList.remove('scaled');
+    wall.style.zoom = wall.style.width = wall.style.height = '';
+  }
+}
+fitToScreen();
+window.addEventListener('resize', fitToScreen);
+document.addEventListener('fullscreenchange', () => requestAnimationFrame(fitToScreen));
+
 // Full screen (browser Fullscreen API, with the Safari prefix). Browsers only allow it
 // from a tap or click, and leave full screen on reload, so the button stays available.
 const fsButton = document.querySelector('#fullscreen-toggle');
@@ -246,6 +268,7 @@ function renderGoal() {
   })));
   if (!detail.targetHistory.length) th.append(el('li', { text: 'No targets yet.' }));
   $('#next-goal-btn').hidden = goalCtx.readOnly || !detail.canSetNext;
+  $('#change-target-btn').hidden = goalCtx.readOnly;
   const checkin = m.unit === 'checkin';
   $('#entry-form').hidden = goalCtx.readOnly || checkin;
   $('#checkin-box').hidden = goalCtx.readOnly || !checkin;
@@ -253,9 +276,9 @@ function renderGoal() {
   $('#checkin-btn').disabled = detail.history.some((h) => h.day === detail.today);
   $('#checkin-btn').textContent = $('#checkin-btn').disabled ? 'Checked in today ✓' : 'Check in today';
   $('#entry-unit').textContent = unitText(m.unit);
-  entryInput.placeholder = m.unit === 'seconds' ? 'm:ss' : m.unit === 'hundredths_mile' ? '0.00' : '0';
+  entryInput.placeholder = m.unit === 'seconds' ? 'm:ss' : m.unit === 'hundredths_mile' ? '0.00' : m.unit === 'pounds' ? 'lb' : '0';
   $('#goal-stopwatch').hidden = m.unit !== 'seconds';
-  buildKeypad($('#entry-keypad'), entryInput, { colon: m.unit === 'seconds', dot: m.unit === 'hundredths_mile' });
+  buildKeypad($('#entry-keypad'), entryInput, { colon: m.unit === 'seconds', dot: m.unit === 'hundredths_mile' || m.unit === 'pounds' });
   renderEditState();
   const hist = $('#history-list');
   hist.replaceChildren();
@@ -350,7 +373,7 @@ async function saveEntry(raw) {
   if (r.celebrate) {
     closeDialog(goalDialog);
     await refresh();
-    openCelebration(r.celebrate);
+    openCelebration(r.celebrate, { mode: 'celebrate' });
     return;
   }
   await afterChange();
@@ -365,26 +388,36 @@ async function saveEntry(raw) {
 $('#checkin-btn').addEventListener('click', async () => {
   try { await saveEntry('1'); } catch (err) { $('#checkin-error').textContent = err.message; }
 });
-$('#next-goal-btn').addEventListener('click', () => {
+function openTargetForm(mode) {
   const d = goalCtx.detail;
   closeDialog(goalDialog);
-  openCelebration({ personId: d.person.id, personName: d.person.name, metricId: d.metric.id, metricName: d.metric.name, unit: d.metric.unit, direction: d.metric.direction, target: d.target }, { quiet: true });
-});
+  openCelebration({ personId: d.person.id, personName: d.person.name, metricId: d.metric.id, metricName: d.metric.name, unit: d.metric.unit, direction: d.metric.direction, target: d.target }, { mode });
+}
+$('#next-goal-btn').addEventListener('click', () => openTargetForm('next'));
+$('#change-target-btn').addEventListener('click', () => openTargetForm('change'));
 $('#back-to-profile').addEventListener('click', () => { closeDialog(goalDialog); openProfile(goalCtx.personId); });
 
 // ---------- celebration + next target ----------
 const celebrateDialog = $('#celebrate-dialog');
 let celebrateCtx = null;
-function openCelebration(c, { quiet = false } = {}) {
-  celebrateCtx = c;
-  $('#celebrate-title').textContent = quiet ? `${c.personName} · Next ${c.metricName.toLowerCase()} target` : `Kudos, ${c.personName}!`;
-  $('#celebrate-text').textContent = quiet ? `Current target ${formatWithUnit(c.unit, c.target)} reached.` : `Goal reached · ${c.metricName} · ${formatWithUnit(c.unit, c.target)}`;
+// mode: 'celebrate' (goal just reached), 'next' (reached earlier), 'change' (adjust any time)
+function openCelebration(c, { mode = 'celebrate' } = {}) {
+  const quiet = mode !== 'celebrate';
+  celebrateCtx = { ...c, mode };
+  const current = c.target === null || c.target === undefined ? 'No target yet' : `Current target ${formatWithUnit(c.unit, c.target)}`;
+  $('#celebrate-title').textContent = mode === 'change' ? `${c.personName} · Change ${c.metricName.toLowerCase()} target`
+    : mode === 'next' ? `${c.personName} · Next ${c.metricName.toLowerCase()} target` : `Kudos, ${c.personName}!`;
+  $('#celebrate-text').textContent = mode === 'change' ? `${current}. The old target stays on the chart.`
+    : mode === 'next' ? `${current} reached.` : `Goal reached · ${c.metricName} · ${formatWithUnit(c.unit, c.target)}`;
+  $('#next-form label').firstChild.textContent = mode === 'change' ? 'New target ' : 'What’s your next target? ';
+  $('#next-form button[type=submit]').textContent = mode === 'change' ? 'Save target' : 'Set next goal';
+  $('#later-btn').textContent = mode === 'celebrate' ? 'Set it later' : 'Cancel';
   $('#next-unit').textContent = unitText(c.unit);
   const input = $('#next-input');
   input.value = '';
   input.placeholder = c.unit === 'seconds' ? 'm:ss' : UNIT_LABEL[c.unit];
   $('#next-error').textContent = '';
-  buildKeypad($('#next-keypad'), input, { colon: c.unit === 'seconds', dot: c.unit === 'hundredths_mile' });
+  buildKeypad($('#next-keypad'), input, { colon: c.unit === 'seconds', dot: c.unit === 'hundredths_mile' || c.unit === 'pounds' });
   const confetti = celebrateDialog.querySelector('.confetti');
   confetti.replaceChildren();
   if (!quiet) {
@@ -405,10 +438,10 @@ $('#next-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const c = celebrateCtx;
   const raw = $('#next-input').value.trim();
-  const parsed = parseValue(c.unit, raw);
+  const parsed = parseValue(c.unit === 'checkin' ? 'reps' : c.unit, raw);
   if (!parsed.ok) { $('#next-error').textContent = parsed.error; return; }
   try {
-    const r = await call('/api/targets', { method: 'POST', body: { personId: c.personId, metricId: c.metricId, value: raw } });
+    const r = await call('/api/targets', { method: 'POST', body: { personId: c.personId, metricId: c.metricId, value: raw, mode: c.mode === 'change' ? 'change' : 'next' } });
     closeDialog(celebrateDialog);
     toast(r.message);
     await refresh();
@@ -498,9 +531,12 @@ async function openProfile(personId) {
   body.replaceChildren();
   const goals = el('div', { class: 'stack' });
   for (const g of profile.goals) {
-    goals.append(el('button', { type: 'button', onclick: () => { closeDialog(profileDialog); openGoal(p.id, g.metricId); } },
-      el('span', { text: g.name + (g.featured ? ' ★' : '') }),
-      el('span', { text: `${valueText(g)} / ${g.target === null ? '—' : formatValue(g.unit, g.target)} ${g.unitLabel}${g.reached ? ' ✓' : ''}` })));
+    goals.append(el('div', { class: 'goal-line' },
+      el('button', { type: 'button', onclick: () => { closeDialog(profileDialog); openGoal(p.id, g.metricId); } },
+        el('span', { text: g.name + (g.featured ? ' ★' : '') }),
+        el('span', { text: `${valueText(g)} / ${g.target === null ? '—' : formatValue(g.unit, g.target)} ${g.unitLabel}${g.reached ? ' ✓' : ''}` })),
+      el('button', { type: 'button', class: 'small', disabled: g.featured, 'aria-label': `Feature ${g.name} on ${p.name}'s card`, text: g.featured ? 'On card ★' : 'Feature', onclick: () => goalAction('feature', g) }),
+      el('button', { type: 'button', class: 'small danger', 'aria-label': `Remove ${g.name} for ${p.name}`, text: 'Remove', onclick: () => goalAction('remove', g) })));
   }
   if (!profile.goals.length) goals.append(el('p', { class: 'muted', text: 'No goals yet.' }));
   goals.append(
@@ -532,6 +568,17 @@ async function openProfile(personId) {
   openDialog(profileDialog);
 }
 
+async function goalAction(action, g) {
+  const p = profile.person;
+  if (action === 'remove' && !confirm(`Remove ${g.name} for ${p.name}? Its results stay under Past exercises and you can restore it.`)) return;
+  try {
+    await call(`/api/exercises/${action}`, { method: 'POST', body: { personId: p.id, metricId: g.metricId } });
+    toast(action === 'remove' ? `${g.name} removed · history kept under Past exercises` : `${g.name} is now on ${p.name}'s card`);
+    await refresh();
+    await openProfile(p.id);
+  } catch (err) { toast(err.message); }
+}
+
 // ---------- Replace / add / restore exercise ----------
 const replaceDialog = $('#replace-dialog');
 let replaceMode = 'replace';
@@ -547,7 +594,7 @@ function syncReplaceUnit() {
   $('#replace-unit').textContent = unitText(unit);
   const input = $('#replace-target');
   input.placeholder = unit === 'seconds' ? 'm:ss' : UNIT_LABEL[unit];
-  buildKeypad($('#replace-keypad'), input, { colon: unit === 'seconds', dot: unit === 'hundredths_mile' });
+  buildKeypad($('#replace-keypad'), input, { colon: unit === 'seconds', dot: unit === 'hundredths_mile' || unit === 'pounds' });
   const past = profile.pastGoals.find((g) => g.metricId === inc?.id);
   input.value = past && past.target !== null ? formatValue(unit, past.target) : '';
 }
@@ -772,6 +819,7 @@ function pageSettings() {
     el('section', {}, el('h3', { text: 'Desktop admin' }), el('p', { text: 'Open this address on a laptop to change people, goals, targets, missions, apps, the board PIN and backups:' }), el('p', { class: 'admin-url', text: adminUrl }), el('p', { class: 'muted', text: 'Admin changes appear here automatically within a few seconds.' })),
     el('section', {}, el('h3', { text: 'Display' }),
       el('p', { text: `Theme: ${state.board.theme} · View: ${state.board.view === 'all' ? 'All goals' : 'Overview'} · Time zone: ${state.timezone}` }),
+      el('p', { text: `Screen: ${window.innerWidth} × ${window.innerHeight} browser pixels · board shown at ${Math.round(screenScale * 100)}%` }),
       el('div', { class: 'actions', style: 'justify-content:flex-start' },
         el('button', { type: 'button', text: 'Toggle theme', onclick: toggleTheme }),
         el('button', { type: 'button', text: 'Sleep now', onclick: () => { goHome(); sleep(); } }))),

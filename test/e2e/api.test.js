@@ -210,6 +210,37 @@ test('custom exercise replacement gets its own metric and history', async () => 
   assert.equal(g.current, null);
 });
 
+test('board can change any target, feature and remove goals; weights in pounds', async () => {
+  const luke = await personId('Luke');
+  // Change a target down or up at any time; the old target stays as history.
+  assert.equal((await board('/api/targets', { method: 'POST', body: { personId: luke, metricId: 'pushups', value: '15', mode: 'change' } })).status, 200);
+  assert.equal(goal(await state(), 'Luke', 'pushups').target, 15);
+  assert.equal((await board('/api/targets', { method: 'POST', body: { personId: luke, metricId: 'pushups', value: '15', mode: 'change' } })).status, 400, 'same target refused');
+  assert.deepEqual((await detail(luke, 'pushups')).targetHistory.map((t) => t.value).slice(0, 2), [15, 20]);
+  // Feature a different goal on the card, then remove it: featured moves to another goal.
+  await board('/api/exercises/feature', { method: 'POST', body: { personId: luke, metricId: 'plank' } });
+  let goals = (await state()).family.find((p) => p.name === 'Luke').goals;
+  assert.deepEqual(goals.filter((g) => g.featured).map((g) => g.metricId), ['plank']);
+  await board('/api/exercises/remove', { method: 'POST', body: { personId: luke, metricId: 'plank' } });
+  goals = (await state()).family.find((p) => p.name === 'Luke').goals;
+  assert.equal(goals.some((g) => g.metricId === 'plank'), false);
+  assert.equal(goals.filter((g) => g.featured).length, 1, 'another goal takes the card');
+  assert.ok((await board(`/api/people/${luke}`)).data.pastGoals.some((g) => g.metricId === 'plank'), 'history kept');
+  // Weights: library lift and a custom weight exercise, stored in tenths of a pound.
+  assert.equal((await board('/api/exercises/add', { method: 'POST', body: { personId: luke, metricId: 'bench-press', target: '95' } })).status, 200);
+  assert.equal((await log(luke, 'bench-press', '87.5')).status, 200);
+  const bench = goal(await state(), 'Luke', 'bench-press');
+  assert.equal(bench.unit, 'pounds');
+  assert.equal(bench.current, 875);
+  assert.equal(bench.target, 950);
+  assert.equal((await log(luke, 'bench-press', '87.55')).status, 400);
+  const custom = await board('/api/exercises/add', { method: 'POST', body: { personId: luke, custom: { name: 'Farmer carry', unit: 'pounds', direction: 'higher' }, target: '60' } });
+  assert.equal(goal(await state(), 'Luke', custom.data.metricId).unit, 'pounds');
+  // A check-in challenge target is a number of days, not one check-in.
+  await board('/api/exercises/add', { method: 'POST', body: { personId: luke, metricId: 'confidence', target: '5' } });
+  assert.equal(goal(await state(), 'Luke', 'confidence').target, 5);
+});
+
 test('saved workout: admin template, board logs 8/8/6, template unchanged, not on the card', async () => {
   const taylor = await personId('Taylor');
   const t = await admin('/api/admin/templates', { method: 'POST', body: { personId: taylor, name: 'Leg day', exercises: [{ exercise: 'Squat', sets: 3, reps: 8, load: 245, unit: 'lb' }] } });

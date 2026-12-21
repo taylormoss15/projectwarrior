@@ -7,6 +7,9 @@
   .wall { height: 100vh; overflow: hidden; }
   .wall-layout { flex: 1; min-height: 0; }
 }
+/* Set by board.js on landscape screens: the layout is drawn at 1920×1080 and zoomed to fit. */
+.wall.scaled { min-height: 0; overflow: hidden; }
+.wall.scaled .wall-layout { flex: 1; min-height: 0; }
 
 /* Header */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -145,7 +148,13 @@ dialog.wide { width: min(980px, calc(100vw - 24px)); }
 .history li { display: flex; align-items: center; gap: 10px; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 6px; }
 .history li .v { font-weight: 700; font-variant-numeric: tabular-nums; }
 .history li button { min-height: 44px; padding: 6px 12px; }
-#next-goal-btn { width: 100%; margin: 12px 0 0; }
+.goal-actions { display: flex; gap: 10px; margin: 12px 0 0; }
+.goal-actions button { flex: 1; }
+.goal-actions button[hidden] { display: none; }
+.goal-line { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: stretch; }
+.goal-line > button:first-child { text-align: left; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 56px; }
+.goal-line > button:first-child span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.goal-line .small { min-height: 56px; padding: 6px 12px; font-size: 14px; }
 .entry-row { display: flex; gap: 10px; align-items: flex-end; margin-top: 14px; }
 .entry-row label { flex: 1; font-weight: 600; }
 .entry-row input { font-size: 34px; text-align: center; font-variant-numeric: tabular-nums; min-height: 64px; }

@@ -21,6 +21,13 @@ function parsePerformedAt(raw) {
   return new Date(t).toISOString();
 }
 
+// Targets for check-in challenges are a number of days, not a single check-in.
+function parseTarget(metric, raw) {
+  const parsed = parseValue(metric.unit === 'checkin' ? 'reps' : metric.unit, raw);
+  if (!parsed.ok) throw new HttpError(400, parsed.error);
+  return parsed.value;
+}
+
 function parseFor(metric, raw, opts) {
   if (metric.unit === 'checkin') return 1;
   const parsed = parseValue(metric.unit, raw, opts);
@@ -136,21 +143,25 @@ async function setNextTarget(db, body) {
   const tz = tzOf(settings);
   const person = await getPerson(db, body.personId);
   const metric = await getMetric(db, body.metricId);
-  const value = parseFor(metric, body.value);
+  const value = parseTarget(metric, body.value);
   const { targets, results } = await pairData(db, person.id, metric.id);
+  const active = targets.find((t) => !t.ended_at);
+  // "next" (after a goal is reached) must beat the current result; "change" lets the
+  // family adjust a target up or down at any time. Both keep the old target as history.
+  const changing = body.mode === 'change';
+  if (changing && active && active.value === value) throw new HttpError(400, 'That is already the target.');
   const current = aggregate(metric, results, { tz, asOfDay: localDate(nowIso(), tz), since: nowIso() });
-  if (current !== null && reaches(metric.direction, current, value)) {
+  if (!changing && current !== null && reaches(metric.direction, current, value)) {
     throw new HttpError(400, metric.direction === 'lower' ? 'Choose a target faster than the current best.' : 'Choose a target above the current result.');
   }
   const now = nowIso();
-  const active = targets.find((t) => !t.ended_at);
   const id = newId('t');
   const stmts = [];
   if (active) stmts.push(db.prepare('UPDATE targets SET ended_at = ? WHERE id = ?').bind(now, active.id));
   stmts.push(db.prepare('INSERT INTO targets (id, person_id, metric_id, value, effective_at, created_at) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(id, person.id, metric.id, value, now, now));
   await db.batch([...stmts, bumpVersion(db)]);
-  return { ok: true, targetId: id, message: `${person.name} · Next ${metric.name.toLowerCase()} target set to ${formatWithUnit(metric.unit, value)}` };
+  return { ok: true, targetId: id, message: `${person.name} · ${changing ? '' : 'Next '}${metric.name.toLowerCase()} target set to ${formatWithUnit(metric.unit, value)}` };
 }
 
 async function createCustomMetric(db, personId, custom) {
@@ -186,7 +197,7 @@ async function replaceExercise(db, body) {
   const incoming = body.custom ? null : await activeAssignment(db, person.id, metric.id);
   if (incoming?.status === 'active') throw new HttpError(400, `${person.name} already has ${metric.name}.`);
   const now = nowIso();
-  const targetValue = parseFor(metric, body.target);
+  const targetValue = parseTarget(metric, body.target);
   const prevTarget = incoming
     ? await db.prepare('SELECT * FROM targets WHERE person_id = ? AND metric_id = ? AND ended_at IS NULL').bind(person.id, metric.id).first()
     : null;
@@ -221,7 +232,7 @@ async function addExercise(db, body) {
   }
   const existing = body.custom ? null : await activeAssignment(db, person.id, metric.id);
   if (existing?.status === 'active') throw new HttpError(400, `${person.name} already has ${metric.name}.`);
-  const targetValue = parseFor(metric, body.target);
+  const targetValue = parseTarget(metric, body.target);
   const now = nowIso();
   const pos = await db.prepare('SELECT COALESCE(MAX(position), -1) + 1 AS p FROM assignments WHERE person_id = ?').bind(person.id).first();
   const hasFeatured = await db.prepare("SELECT 1 FROM assignments WHERE person_id = ? AND status = 'active' AND featured = 1").bind(person.id).first();
@@ -236,6 +247,31 @@ async function addExercise(db, body) {
     .bind(newId('t'), person.id, metric.id, targetValue, now, now));
   await db.batch([...stmts, bumpVersion(db)]);
   return { ok: true, metricId: metric.id };
+}
+
+async function featureExercise(db, body) {
+  const person = await getPerson(db, body.personId);
+  const a = await activeAssignment(db, person.id, body.metricId);
+  if (!a || a.status !== 'active') throw new HttpError(400, 'Choose one of the current exercises.');
+  await db.batch([
+    db.prepare("UPDATE assignments SET featured = CASE WHEN metric_id = ? THEN 1 ELSE 0 END WHERE person_id = ?").bind(a.metric_id, person.id),
+    bumpVersion(db),
+  ]);
+  return { ok: true };
+}
+
+// Retire an exercise for one person. Results and target history stay under Past exercises.
+async function removeExercise(db, body) {
+  const person = await getPerson(db, body.personId);
+  const a = await activeAssignment(db, person.id, body.metricId);
+  if (!a || a.status !== 'active') throw new HttpError(400, 'Choose one of the current exercises.');
+  const stmts = [db.prepare("UPDATE assignments SET status = 'retired', retired_at = ?, featured = 0 WHERE id = ?").bind(nowIso(), a.id)];
+  if (a.featured) {
+    const next = await db.prepare("SELECT id FROM assignments WHERE person_id = ? AND status = 'active' AND id != ? ORDER BY position LIMIT 1").bind(person.id, a.id).first();
+    if (next) stmts.push(db.prepare('UPDATE assignments SET featured = 1 WHERE id = ?').bind(next.id));
+  }
+  await db.batch([...stmts, bumpVersion(db)]);
+  return { ok: true };
 }
 
 async function setHabit(db, body) {
@@ -393,6 +429,8 @@ export async function handleBoard(request, env, url, access) {
   if (path === '/api/habits' && method === 'PUT') return setHabit(db, body);
   if (path === '/api/exercises/replace' && method === 'POST') return replaceExercise(db, body);
   if (path === '/api/exercises/add' && method === 'POST') return addExercise(db, body);
+  if (path === '/api/exercises/feature' && method === 'POST') return featureExercise(db, body);
+  if (path === '/api/exercises/remove' && method === 'POST') return removeExercise(db, body);
   if (path === '/api/friends' && method === 'POST') return friendWrite(db, null, body);
   if ((m = path.match(/^\/api\/friends\/([\w-]+)$/)) && method === 'PATCH') return friendWrite(db, m[1], body);
   if (path === '/api/workouts' && method === 'POST') return saveWorkout(db, body);

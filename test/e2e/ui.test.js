@@ -124,6 +124,27 @@ test('full screen button enters and leaves full screen', async () => {
   assert.equal(await btn.textContent(), 'Full screen');
 });
 
+test('every card fits completely on common TV screen sizes', async () => {
+  for (const view of ['overview', 'all']) for (const [w, h] of [[1920, 1080], [1536, 864], [1366, 768], [1280, 720], [1920, 960], [2560, 1440]]) {
+    await boardPage.click(`[data-view=${view}]`);
+    await boardPage.setViewportSize({ width: w, height: h });
+    await boardPage.waitForTimeout(150);
+    const problems = await boardPage.evaluate(() => {
+      const out = [];
+      if (document.documentElement.scrollHeight > innerHeight + 1) out.push('page scrolls');
+      for (const card of document.querySelectorAll('.card')) {
+        const c = card.getBoundingClientRect();
+        const btn = card.querySelector('.log-btn').getBoundingClientRect();
+        if (btn.bottom > c.bottom + 1) out.push(card.getAttribute('aria-label') + ' button clipped');
+        if (c.bottom > innerHeight + 1 || c.right > innerWidth + 1) out.push(card.getAttribute('aria-label') + ' off screen');
+      }
+      return out;
+    });
+    assert.deepEqual(problems, [], `${view} ${w}×${h}`);
+  }
+  await boardPage.setViewportSize({ width: 1920, height: 1080 });
+});
+
 test('touch logging: 37 pushups, toast with Undo, then keyboard entry reaches 50 with kudos', async () => {
   await openRow('Taylor', 'Pushups');
   await pressKeys('#entry-keypad', ['3', '7']);
@@ -218,6 +239,25 @@ test('replace Will’s pullups with a 20-second dead hang; pullups stay under Pa
   await boardPage.click('#profile-dialog [data-close]');
   assert.equal(await row('Will', 'Pullups').count(), 0);
   assert.match(await row('Will', 'Dead hang').textContent(), /—\s*\/ 0:20/);
+});
+
+test('change a target and feature a goal from the board', async () => {
+  await openRow('Taylor', 'Pushups');
+  await boardPage.click('#change-target-btn');
+  await boardPage.waitForSelector('#celebrate-dialog[open]');
+  assert.match(await boardPage.textContent('#celebrate-title'), /Change pushups target/);
+  assert.equal(await boardPage.locator('.confetti i').count(), 0, 'no confetti for a plain change');
+  await pressKeys('#next-keypad', ['7', '0']);
+  await boardPage.click('#next-form button[type=submit]');
+  await boardPage.waitForFunction(() => /50\s*\/ 70/.test([...document.querySelectorAll('.card')][0].textContent));
+  await card('Taylor').locator('.log-btn').click();
+  await boardPage.waitForSelector('#profile-dialog[open]');
+  await boardPage.click('button[aria-label="Feature Mile time on Taylor\'s card"]');
+  await boardPage.waitForSelector('#profile-dialog[open] button:has-text("Mile time ★")');
+  await boardPage.click('#profile-dialog [data-close]');
+  await boardPage.click('[data-view=overview]');
+  assert.match(await card('Taylor').locator('.goal-row').textContent(), /Mile time/);
+  await boardPage.click('[data-view=all]');
 });
 
 test('admin changes reach the open board without a reload; theme persists after reload', async () => {

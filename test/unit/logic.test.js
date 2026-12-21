@@ -80,3 +80,11 @@ test('week starts on Monday', () => {
   assert.equal(weekStart('2026-12-11'), '2026-12-07'); // Friday -> Monday
   assert.equal(weekStart('2026-12-13'), '2026-12-07'); // Sunday -> previous Monday
 });
+
+test('weights parse to tenths of a pound', () => {
+  assert.deepEqual(parseValue('pounds', '245'), { ok: true, value: 2450 });
+  assert.deepEqual(parseValue('pounds', '247.5'), { ok: true, value: 2475 });
+  assert.equal(parseValue('pounds', '247.55').ok, false);
+  assert.equal(formatValue('pounds', 2475), '247.5');
+  assert.equal(formatValue('pounds', 2450), '245');
+});

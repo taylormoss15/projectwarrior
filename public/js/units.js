@@ -1,7 +1,8 @@
 // Shared by the Worker and the browser. Stored values are integers:
-// reps -> reps, seconds -> whole seconds, hundredths_mile -> 1/100 mile, checkin -> days.
+// reps -> reps, seconds -> whole seconds, hundredths_mile -> 1/100 mile, checkin -> days,
+// pounds -> tenths of a pound (so 247.5 lb is stored as 2475).
 
-export const UNIT_LABEL = { reps: 'reps', seconds: 'm:ss', hundredths_mile: 'mi', checkin: 'days' };
+export const UNIT_LABEL = { reps: 'reps', seconds: 'm:ss', hundredths_mile: 'mi', checkin: 'days', pounds: 'lb' };
 export const UNITS = Object.keys(UNIT_LABEL);
 
 export function formatValue(unit, value) {
@@ -10,6 +11,10 @@ export function formatValue(unit, value) {
   if (unit === 'hundredths_mile') {
     const whole = Math.floor(value / 100), frac = value % 100;
     return frac === 0 ? String(whole) : whole + '.' + String(frac).padStart(2, '0').replace(/0$/, '');
+  }
+  if (unit === 'pounds') {
+    const whole = Math.floor(value / 10), frac = value % 10;
+    return frac === 0 ? String(whole) : `${whole}.${frac}`;
   }
   return String(value);
 }
@@ -33,6 +38,10 @@ export function parseValue(unit, raw, { allowZero = false } = {}) {
     const m = /^(\d{1,4})(?:\.(\d{1,2}))?$/.exec(text);
     if (!m) return { ok: false, error: 'Enter a distance in miles, up to two decimals, such as 2.5.' };
     value = Number(m[1]) * 100 + Number((m[2] || '').padEnd(2, '0'));
+  } else if (unit === 'pounds') {
+    const m = /^(\d{1,4})(?:\.(\d))?$/.exec(text);
+    if (!m) return { ok: false, error: 'Enter a weight in pounds, such as 245 or 247.5.' };
+    value = Number(m[1]) * 10 + Number(m[2] || 0);
   } else if (unit === 'reps' || unit === 'checkin') {
     if (!/^\d{1,5}$/.test(text)) return { ok: false, error: 'Enter a whole number.' };
     value = Number(text);

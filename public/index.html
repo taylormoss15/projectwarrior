@@ -73,7 +73,7 @@
     <div id="goal-chart"></div>
     <details class="targets-list"><summary>Target history</summary><ul id="target-history"></ul></details>
   </div>
-  <button type="button" id="next-goal-btn" class="navy" hidden>Set next goal</button>
+  <div class="goal-actions"><button type="button" id="next-goal-btn" class="navy" hidden>Set next goal</button><button type="button" id="change-target-btn" hidden>Change target</button></div>
   <form id="entry-form" novalidate>
     <div class="entry-row">
       <label id="entry-label">Result <span id="entry-unit"></span>
@@ -127,7 +127,7 @@
       <label>Name<input id="custom-name" maxlength="60" autocomplete="off"></label>
       <label>Measurement rule<input id="custom-rule" maxlength="120" placeholder="One unbroken set" autocomplete="off"></label>
       <div class="two">
-        <label>Units<select id="custom-unit"><option value="reps">Reps</option><option value="seconds">Time (m:ss)</option><option value="hundredths_mile">Miles</option><option value="checkin">Check-in days</option></select></label>
+        <label>Units<select id="custom-unit"><option value="reps">Reps</option><option value="seconds">Time (m:ss)</option><option value="pounds">Weight (lb)</option><option value="hundredths_mile">Miles</option><option value="checkin">Check-in days</option></select></label>
         <label>Scoring<select id="custom-direction"><option value="higher">Higher is better</option><option value="lower">Lower is better</option></select></label>
       </div>
     </fieldset>

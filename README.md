@@ -146,6 +146,15 @@ Then complete step 5 above.
 
 The wall’s **Settings** button shows the admin address, so nobody needs to type on the touchscreen.
 
+## Change goals on the board
+
+No laptop needed for everyday goal changes:
+
+- **Change a target:** tap a goal row, then **Change target**. The old target stays on the chart as a dated tick.
+- **Featured goal:** open **+ Log activity** and tap **Feature** next to the goal that should show on the card in Overview.
+- **Remove an exercise:** **+ Log activity → Remove**. Its results stay under **Past exercises** and **Restore** brings it back.
+- **Add an exercise:** **+ Log activity → Add exercise**. The library includes Bench press, Back squat and Deadlift (heaviest single rep, in pounds). For anything else, choose **Custom exercise** with units **Weight (lb)**. Weights take one decimal, such as 247.5.
+
 ## Open the desktop admin
 
 From a laptop, open `https://<your-worker>/admin` and sign in with the admin password. Sections:
