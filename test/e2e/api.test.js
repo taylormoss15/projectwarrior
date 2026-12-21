@@ -247,7 +247,7 @@ test('saved workout: admin template, board logs 8/8/6, template unchanged, not o
   assert.equal(t.status, 200);
   const profile = (await board(`/api/people/${taylor}`)).data;
   const tpl = profile.templates.find((x) => x.name === 'Leg day');
-  assert.deepEqual(tpl.exercises, [{ exercise: 'Squat', sets: 3, reps: 8, load: 245, unit: 'lb' }]);
+  assert.deepEqual(tpl.exercises, [{ exercise: 'Squat', sets: 3, reps: 8, load: 245, unit: 'lb', rest: null }]);
   const sets = [8, 8, 6].map((reps, i) => ({ exercise: 'Squat', set: i + 1, reps, load: 245, unit: 'lb' }));
   const w = await board('/api/workouts', { method: 'POST', body: { submissionId: 'w-1', personId: taylor, templateId: tpl.id, sets } });
   assert.equal(w.status, 200);
@@ -255,9 +255,20 @@ test('saved workout: admin template, board logs 8/8/6, template unchanged, not o
   const after = (await board(`/api/people/${taylor}`)).data;
   assert.deepEqual(after.workouts[0].sets.map((s) => s.reps), [8, 8, 6]);
   assert.equal(after.workouts.length, 1);
-  assert.deepEqual(after.templates.find((x) => x.id === tpl.id).exercises[0], { exercise: 'Squat', sets: 3, reps: 8, load: 245, unit: 'lb' });
+  assert.deepEqual(after.templates.find((x) => x.id === tpl.id).exercises[0], { exercise: 'Squat', sets: 3, reps: 8, load: 245, unit: 'lb', rest: null });
   const s = await state();
   assert.ok(!JSON.stringify(s.family).includes('Squat'), 'workout stays off the family cards');
+});
+
+test('saved workouts keep a rest time per exercise; times accept microwave digits', async () => {
+  const heather = await personId('Heather');
+  const ok = await admin('/api/admin/templates', { method: 'POST', body: { personId: heather, name: 'Upper', exercises: [{ exercise: 'Bench', sets: 2, reps: 5, load: 95, unit: 'lb', rest: '2:00' }, { exercise: 'Row', sets: 2, reps: 8, load: 50, unit: 'lb', rest: '130' }] } });
+  assert.equal(ok.status, 200);
+  const tpl = (await board(`/api/people/${heather}`)).data.templates.find((t) => t.name === 'Upper');
+  assert.deepEqual(tpl.exercises.map((x) => x.rest), [120, 90]);
+  const bad = await admin('/api/admin/templates', { method: 'POST', body: { personId: heather, name: 'Bad', exercises: [{ exercise: 'Bench', sets: 2, reps: 5, rest: '90' }] } });
+  assert.equal(bad.status, 400, '0:90 is not a time');
+  assert.equal((await log(heather, 'plank', '45')).status, 200, '45 means 0:45');
 });
 
 test('board PIN unlocks everyday use; admin still needs the password', async () => {

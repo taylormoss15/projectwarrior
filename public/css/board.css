@@ -303,3 +303,40 @@ fieldset { border: 1px solid var(--rule); border-radius: 12px; }
   #replace-form > #replace-error { grid-row: 4; }
   #replace-form > .actions { grid-row: 5; }
 }
+
+/* Timer: stopwatch and rest modes */
+.timer-modes { display: flex; width: 100%; margin: 12px 0 4px; }
+.timer-modes button { flex: 1; min-height: 54px; font-size: 18px; }
+.timer-modes[hidden] { display: none; }
+.rest-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 0; }
+.rest-presets[hidden] { display: none; }
+.rest-presets button { min-height: clamp(54px, 8vh, 72px); font-size: clamp(20px, 2.6vh, 26px); font-variant-numeric: tabular-nums; }
+.rest-presets button[aria-pressed="true"] { background: var(--navy); color: var(--on-navy); border-color: var(--navy); }
+.sound-btn { min-height: 48px; font-size: 15px; }
+.resting .clock { color: var(--progress); }
+.rest-done .clock { color: var(--danger); }
+
+/* Training mode: one lane per person, side by side */
+.page-bar #training-add { margin-left: auto; min-height: 60px; font-size: 20px; padding: 10px 24px; border-radius: 14px; }
+.training-lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; flex: 1; align-items: start; }
+.lane, .lane-empty { background: var(--panel); border: 1px solid var(--rule); border-radius: 22px; padding: clamp(14px, 1.4vw, 24px); display: flex; flex-direction: column; gap: 12px; }
+.lane.is-resting { border-color: var(--progress); box-shadow: 0 0 0 3px color-mix(in srgb, var(--progress) 25%, transparent); }
+.lane-head { display: flex; align-items: center; gap: 12px; }
+.lane-head h3 { font-size: clamp(24px, 2vw, 34px); }
+.lane-head p { margin: 2px 0 0; color: var(--muted); }
+.lane-progress { margin-left: auto; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lane-big { font-size: clamp(26px, 2.4vw, 40px); font-weight: 800; letter-spacing: -.03em; margin: 0; }
+.lane-set { margin: 0; font-size: clamp(17px, 1.3vw, 22px); color: var(--muted); }
+.lane-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lane-fields label { font-weight: 600; }
+.lane-fields .stepper { margin-top: 4px; grid-template-columns: 56px 1fr 56px; }
+.lane-fields .stepper button, .lane-fields .stepper input { min-height: 60px; font-size: 24px; }
+.lane-main { min-height: 72px; font-size: 26px; border-radius: 16px; width: 100%; }
+.lane-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.lane-row button { flex: 1; min-height: 52px; }
+.lane-rest { text-align: center; }
+.lane-rest .rest-left { font-size: clamp(72px, 8vw, 140px); font-weight: 800; margin: 0; font-variant-numeric: tabular-nums; color: var(--progress); line-height: 1; }
+.lane-next ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.lane-next li { margin: 2px 0; }
+.lane-done { text-align: center; display: grid; gap: 10px; }
+#dock-training.active { background: var(--accent); color: var(--on-accent); }

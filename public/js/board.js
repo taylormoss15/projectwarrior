@@ -3,6 +3,8 @@ import { api, el, newSubmissionId } from './api.js';
 import { formatValue, formatWithUnit, parseValue, UNIT_LABEL } from './units.js';
 import { buildKeypad } from './keypad.js';
 import { renderChart } from './chart.js';
+import { beep, say, alarm, soundOn, setSound, minutesText } from './sound.js';
+import { initTraining, openTraining, startLane } from './training.js';
 
 const $ = (s) => document.querySelector(s);
 // append/replaceChildren print null as text; drop empty children first.
@@ -448,46 +450,132 @@ $('#next-form').addEventListener('submit', async (e) => {
   } catch (err) { $('#next-error').textContent = err.message; }
 });
 
-// ---------- stopwatch ----------
-const sw = { dialog: $('#stopwatch-dialog'), timer: null, startedAt: 0, elapsed: 0, state: 'idle', linked: false };
+// ---------- stopwatch and rest timer ----------
+// Stopwatch: 3-2-1 countdown with beeps, then counts up and calls out each minute.
+// Rest timer: one tap on 0:30–3:00 counts down and alarms at zero. Both use the
+// monotonic performance clock so the display follows real elapsed time.
+const sw = { dialog: $('#stopwatch-dialog'), timer: null, startedAt: 0, elapsed: 0, state: 'idle', linked: false, mode: 'stopwatch', restEndsAt: 0, restTotal: 0, lastMinute: 0 };
 function setPhase(text) { $('#clock-phase').textContent = text; }
+function syncSoundButton() {
+  const on = soundOn();
+  $('#sound-toggle').textContent = on ? '🔊 Sound on' : '🔇 Sound off';
+  $('#sound-toggle').setAttribute('aria-pressed', String(on));
+}
+$('#sound-toggle').addEventListener('click', () => { setSound(!soundOn()); syncSoundButton(); if (soundOn()) beep(); });
 function setClockState(next) {
   sw.state = next;
   sw.dialog.classList.toggle('stopwatch-running', next === 'running');
+  sw.dialog.classList.toggle('resting', next === 'resting');
+  sw.dialog.classList.toggle('rest-done', next === 'rest-done');
   const action = $('#clock-action');
-  action.textContent = { idle: 'Start', countdown: 'Cancel countdown', running: 'Stop', stopped: sw.linked && sw.elapsed > 0 ? 'Use time' : 'Start again', canceled: 'Start' }[next];
+  action.textContent = {
+    idle: 'Start', countdown: 'Cancel countdown', running: 'Stop', canceled: 'Start',
+    stopped: sw.linked && sw.elapsed > 0 ? 'Use time' : 'Start again',
+    'rest-idle': 'Start rest', resting: 'Cancel rest', 'rest-done': 'Rest again',
+  }[next];
   $('#clock-reset').hidden = next !== 'stopped';
+  $('#rest-plus').hidden = next !== 'resting';
 }
-function openStopwatch(linked) {
+function setMode(mode) {
+  clearInterval(sw.timer);
+  sw.mode = mode;
+  for (const b of document.querySelectorAll('#timer-modes button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  $('#rest-presets').hidden = mode !== 'rest';
+  if (mode === 'rest') {
+    sw.restTotal ||= 90;
+    markPreset();
+    $('#clock').textContent = formatValue('seconds', sw.restTotal);
+    setPhase('Tap a rest time to start');
+    setClockState('rest-idle');
+  } else {
+    $('#clock').textContent = '0:00';
+    setPhase(sw.linked ? 'Tap Start for a 3-second countdown' : 'Calls out every minute · nothing is saved');
+    setClockState('idle');
+  }
+}
+function markPreset() {
+  for (const b of document.querySelectorAll('#rest-presets button')) b.setAttribute('aria-pressed', String(Number(b.dataset.rest) === sw.restTotal));
+}
+function openStopwatch(linked, mode = 'stopwatch') {
   sw.linked = !!linked;
   sw.elapsed = 0;
   clearInterval(sw.timer);
-  $('#stopwatch-title').textContent = linked ? `${goalCtx.detail.person.name} · ${goalCtx.detail.metric.name}` : 'Stopwatch';
-  $('#clock').textContent = '0:00';
-  setPhase(linked ? 'Tap Start for a 3-second countdown' : 'Standalone stopwatch · nothing is saved');
-  setClockState('idle');
+  $('#stopwatch-title').textContent = linked ? `${goalCtx.detail.person.name} · ${goalCtx.detail.metric.name}` : 'Timer';
+  $('#timer-modes').hidden = sw.linked;
+  syncSoundButton();
+  setMode(linked ? 'stopwatch' : mode);
   openDialog(sw.dialog);
   $('#clock-action').focus();
 }
 function startCountdown() {
   sw.startedAt = performance.now() + 3000;
+  sw.lastMinute = 0;
   let lastAnnounced = '';
   const tick = () => {
     const seconds = (performance.now() - sw.startedAt) / 1000;
     if (seconds < 0) {
       const remaining = String(Math.ceil(-seconds));
       $('#clock').textContent = remaining;
-      if (remaining !== lastAnnounced) { lastAnnounced = remaining; setPhase(remaining); }
+      if (remaining !== lastAnnounced) { lastAnnounced = remaining; setPhase(remaining); beep(660, 120); }
       return;
     }
-    if (sw.state !== 'running') { setClockState('running'); setPhase('Start!'); }
-    $('#clock').textContent = formatValue('seconds', Math.floor(seconds));
+    if (sw.state !== 'running') { setClockState('running'); setPhase('Start!'); beep(1046, 350); }
+    const whole = Math.floor(seconds);
+    $('#clock').textContent = formatValue('seconds', whole);
+    const minute = Math.floor(whole / 60);
+    if (minute > sw.lastMinute) {
+      sw.lastMinute = minute;
+      beep(880, 200);
+      say(minutesText(minute));
+      setPhase(minutesText(minute));
+    }
   };
   setClockState('countdown');
   tick();
   sw.timer = setInterval(tick, 50);
 }
+function startRest(total) {
+  clearInterval(sw.timer);
+  sw.restTotal = total;
+  markPreset();
+  sw.restEndsAt = performance.now() + total * 1000;
+  let spoke30 = false;
+  const tick = () => {
+    const left = Math.ceil((sw.restEndsAt - performance.now()) / 1000);
+    if (left <= 0) {
+      clearInterval(sw.timer);
+      $('#clock').textContent = '0:00';
+      setPhase('Rest over · time to go!');
+      setClockState('rest-done');
+      alarm();
+      say('Rest over');
+      return;
+    }
+    $('#clock').textContent = formatValue('seconds', left);
+    if (left <= 3 && $('#clock').dataset.last !== String(left)) beep(660, 120);
+    $('#clock').dataset.last = String(left);
+    if (left === 30 && !spoke30 && total > 45) { spoke30 = true; say('30 seconds'); }
+  };
+  setClockState('resting');
+  setPhase(`Resting ${formatValue('seconds', total)}`);
+  tick();
+  sw.timer = setInterval(tick, 200);
+}
+document.querySelectorAll('#timer-modes button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('#rest-presets button').forEach((b) => b.addEventListener('click', () => startRest(Number(b.dataset.rest))));
+$('#rest-plus').addEventListener('click', () => { sw.restEndsAt += 30000; setPhase('+30 seconds'); });
 $('#clock-action').addEventListener('click', () => {
+  if (sw.mode === 'rest') {
+    if (sw.state === 'resting') {
+      clearInterval(sw.timer);
+      $('#clock').textContent = formatValue('seconds', sw.restTotal);
+      setPhase('Rest canceled');
+      setClockState('rest-idle');
+      return;
+    }
+    startRest(sw.restTotal || 90);
+    return;
+  }
   if (sw.state === 'countdown') {
     clearInterval(sw.timer);
     $('#clock').textContent = '0:00';
@@ -501,6 +589,7 @@ $('#clock-action').addEventListener('click', () => {
     $('#clock').textContent = formatValue('seconds', sw.elapsed);
     setPhase(`Stopped at ${formatValue('seconds', sw.elapsed)}`);
     setClockState('stopped');
+    beep(523, 250);
     return;
   }
   if (sw.state === 'stopped' && sw.linked && sw.elapsed > 0) {
@@ -552,7 +641,10 @@ async function openProfile(personId) {
   const templates = el('div', { class: 'stack' });
   for (const t of profile.templates) {
     const summary = t.exercises.map((x) => `${x.exercise} ${x.sets}×${x.reps}${x.load !== null ? ` @ ${x.load} ${x.unit}` : ''}`).join(' · ');
-    templates.append(el('button', { type: 'button', onclick: () => openWorkout(t) }, el('span', { text: t.name }), el('span', { text: summary })));
+    templates.append(el('div', { class: 'goal-line' },
+      el('button', { type: 'button', 'aria-label': `Train ${t.name} step by step`, onclick: () => { closeDialog(profileDialog); startLane(p, t); } },
+        el('span', { text: `▶ ${t.name}` }), el('span', { text: summary })),
+      el('button', { type: 'button', class: 'small', text: 'Quick log', 'aria-label': `Quick log ${t.name}`, onclick: () => openWorkout(t) })));
   }
   if (!profile.templates.length) templates.append(el('p', { class: 'muted', text: 'No saved workouts yet. Create them in desktop admin.' }));
   const log = el('ul', { class: 'workout-log' });
@@ -839,6 +931,7 @@ document.querySelectorAll('.dock-links button').forEach((b) => b.addEventListene
     else if (page === 'review') await pageReview();
     else if (page === 'calendar') await pageCalendar();
     else if (page === 'settings') pageSettings();
+    else if (page === 'training') openTraining();
     else if (page === 'friends') { renderFriends(); openDialog(friendsDialog); }
     else if (page === 'apps') openApps();
   } catch (err) { toast(err.message); }
@@ -913,6 +1006,15 @@ setInterval(() => {
 for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true });
 window.addEventListener('online', () => checkVersion(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
+
+initTraining({
+  call, toast, getState: () => state, openDialog, closeDialog,
+  onChange: (n) => {
+    const b = $('#dock-training');
+    b.textContent = n ? `Training (${n})` : 'Training';
+    b.classList.toggle('active', n > 0);
+  },
+});
 
 (async function start() {
   try {

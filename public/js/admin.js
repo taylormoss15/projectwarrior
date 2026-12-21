@@ -231,11 +231,13 @@ function templatesCard() {
   const openEditor = (t) => {
     const name = input({ value: t?.name || '', maxlength: 60, 'aria-label': 'Workout name' });
     const rows = el('div');
-    const addRow = (x = { exercise: '', sets: 3, reps: 8, load: '', unit: 'lb' }) => {
+    const addRow = (x = { exercise: '', sets: 3, reps: 8, load: '', unit: 'lb', rest: 90 }) => {
       const r = el('div', { class: 'ex-row' },
         field('Exercise', input({ value: x.exercise, class: 'ex-name' })), field('Sets', input({ value: x.sets, class: 'ex-sets', inputmode: 'numeric' })),
         field('Reps', input({ value: x.reps, class: 'ex-reps', inputmode: 'numeric' })), field('Load', input({ value: x.load ?? '', class: 'ex-load', inputmode: 'decimal' })),
-        field('Unit', input({ value: x.unit, class: 'ex-unit' })), el('button', { type: 'button', text: 'Remove', onclick: () => r.remove() }));
+        field('Unit', input({ value: x.unit, class: 'ex-unit' })),
+        field('Rest', input({ value: x.rest === null || x.rest === undefined ? '' : formatValue('seconds', x.rest), class: 'ex-rest', placeholder: '1:30' })),
+        el('button', { type: 'button', text: 'Remove', onclick: () => r.remove() }));
       rows.append(r);
     };
     (t?.exercises || [undefined]).forEach((x) => addRow(x));
@@ -244,6 +246,7 @@ function templatesCard() {
       const exercises = [...rows.querySelectorAll('.ex-row')].map((r) => ({
         exercise: r.querySelector('.ex-name').value, sets: Number(r.querySelector('.ex-sets').value), reps: Number(r.querySelector('.ex-reps').value),
         load: r.querySelector('.ex-load').value === '' ? null : Number(r.querySelector('.ex-load').value), unit: r.querySelector('.ex-unit').value,
+        rest: r.querySelector('.ex-rest').value.trim(),
       }));
       try {
         if (t) await call(`/api/admin/templates/${t.id}`, { method: 'PUT', body: { name: name.value, exercises } });

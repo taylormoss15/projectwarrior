@@ -12,7 +12,10 @@ const miles = { aggregation: 'month_sum', direction: 'higher', unit: 'hundredths
 test('time parsing requires m:ss with seconds 00–59', () => {
   assert.deepEqual(parseValue('seconds', '8:10'), { ok: true, value: 490 });
   assert.equal(parseValue('seconds', '0:60').ok, false);
-  assert.equal(parseValue('seconds', '8').ok, false);
+  assert.deepEqual(parseValue('seconds', '45'), { ok: true, value: 45 }, 'digits work like a microwave');
+  assert.deepEqual(parseValue('seconds', '130'), { ok: true, value: 90 });
+  assert.equal(parseValue('seconds', '90').ok, false, '0:90 is not a time');
+  assert.equal(parseValue('seconds', '1:').ok, false);
   assert.equal(parseValue('seconds', '0:00').ok, false);
   assert.equal(parseValue('seconds', '0:00', { allowZero: true }).ok, true);
 });

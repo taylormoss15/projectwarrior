@@ -31,8 +31,10 @@ export function parseValue(unit, raw, { allowZero = false } = {}) {
   const text = String(raw ?? '').trim();
   let value = null;
   if (unit === 'seconds') {
-    const m = /^(\d{1,3}):([0-5]\d)$/.exec(text);
-    if (!m) return { ok: false, error: 'Enter minutes and seconds, such as 8:22 (seconds 00–59).' };
+    // m:ss, or digits only like a microwave: 45 = 0:45, 130 = 1:30, 822 = 8:22.
+    const digits = /^\d{1,5}$/.test(text) ? text.padStart(3, '0') : null;
+    const m = digits ? [null, digits.slice(0, -2), digits.slice(-2)] : /^(\d{1,3}):([0-5]\d)$/.exec(text);
+    if (!m || Number(m[2]) > 59) return { ok: false, error: 'Enter minutes and seconds, such as 8:22 or 822 (seconds 00–59).' };
     value = Number(m[1]) * 60 + Number(m[2]);
   } else if (unit === 'hundredths_mile') {
     const m = /^(\d{1,4})(?:\.(\d{1,2}))?$/.exec(text);

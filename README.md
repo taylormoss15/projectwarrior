@@ -155,6 +155,21 @@ No laptop needed for everyday goal changes:
 - **Remove an exercise:** **+ Log activity → Remove**. Its results stay under **Past exercises** and **Restore** brings it back.
 - **Add an exercise:** **+ Log activity → Add exercise**. The library includes Bench press, Back squat and Deadlift (heaviest single rep, in pounds). For anything else, choose **Custom exercise** with units **Weight (lb)**. Weights take one decimal, such as 247.5.
 
+## Timers and training mode
+
+- **Timer** (bottom bar → **Start timer**):
+  - **Stopwatch** counts 3-2-1 with beeps, then counts up and calls out every minute ("1 minute", "2 minutes", …).
+  - **Rest timer** starts with one tap on 0:30, 1:00, 1:30, 2:00 or 3:00, has **+30s**, and alarms and says "Rest over" at zero.
+  - **🔊 Sound on/off** is remembered on the kiosk. Spoken callouts use the browser's built-in voice; where a TV browser has none, you still get the beeps.
+- **Entering times:** use the **0: 1: 2: 3:** quick keys, or type digits like a microwave (`45` = 0:45, `130` = 1:30). This works for results, targets and rest times.
+- **Training mode** (bottom bar → **Training**, or **+ Log activity → ▶ workout**): pick a person and one of their saved workouts.
+  - The board shows the current set with the planned reps and weight. Adjust them if needed and tap **Done ✓**.
+  - Rest starts automatically, using the rest time set for that exercise (default 1:30), and **Up next** shows what follows.
+  - Several people can train at once, each in their own column, and the board calls out "Taylor, rest over" by name.
+  - Training survives a reload or a trip back to the Family Wall, and the button shows **Training (2)** while people are mid-workout.
+  - **Finish & save** stores only the sets marked done, in the person's workout history.
+- **Training plans** are each person's saved workouts, set up in admin (**People and goals → Saved workouts**) with sets, reps, load and rest per exercise. **Quick log** still records a whole workout at once.
+
 ## Open the desktop admin
 
 From a laptop, open `https://<your-worker>/admin` and sign in with the admin password. Sections:
@@ -224,6 +239,5 @@ See [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for each check, how it is verified,
 
 ## Deferred, by design
 
-- Guided workout mode (it will reuse the saved templates and session records).
 - Exercise badges, Warrior Ranks, and crossover badges stay inactive until the artwork and criteria are approved. The Milestones page shows a placeholder shield.
 - Lifting app integration with the family stat waits until a lifting app is chosen and its data access confirmed.

@@ -39,6 +39,7 @@
     <button type="button" id="start-timer" class="primary timer-btn"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 13V9M9 2h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Start timer</button>
     <div class="dock-links">
       <button type="button" data-page="home" aria-current="page">Home</button>
+      <button type="button" data-page="training" id="dock-training">Training</button>
       <button type="button" data-page="milestones">Milestones</button>
       <button type="button" data-page="adventures">Adventures</button>
       <button type="button" data-page="review">Review</button>
@@ -149,12 +150,27 @@
 </dialog>
 
 <dialog id="stopwatch-dialog" class="sheet" aria-labelledby="stopwatch-title">
-  <h2 id="stopwatch-title">Stopwatch</h2>
+  <div class="dialog-head">
+    <h2 id="stopwatch-title">Stopwatch</h2>
+    <button type="button" id="sound-toggle" class="sound-btn" aria-pressed="true">🔊 Sound on</button>
+  </div>
+  <div class="segmented timer-modes" role="group" aria-label="Timer mode" id="timer-modes">
+    <button type="button" data-mode="stopwatch" aria-pressed="true">Stopwatch</button>
+    <button type="button" data-mode="rest" aria-pressed="false">Rest timer</button>
+  </div>
+  <div class="rest-presets" id="rest-presets" hidden>
+    <button type="button" data-rest="30">0:30</button>
+    <button type="button" data-rest="60">1:00</button>
+    <button type="button" data-rest="90">1:30</button>
+    <button type="button" data-rest="120">2:00</button>
+    <button type="button" data-rest="180">3:00</button>
+  </div>
   <p class="clock-phase" id="clock-phase" role="status" aria-live="assertive"></p>
   <div class="clock" id="clock" aria-hidden="true">0:00</div>
   <div class="actions centered">
     <button type="button" id="clock-close">Close</button>
     <button type="button" id="clock-reset" hidden>Reset</button>
+    <button type="button" id="rest-plus" hidden>+30s</button>
     <button type="button" class="primary btn-big" id="clock-action">Start</button>
   </div>
 </dialog>
@@ -180,6 +196,17 @@
   <div class="page-bar"><button type="button" class="navy back-home">← Family Wall</button><h2 id="page-title"></h2></div>
   <div class="page-body" id="page-body"></div>
 </div>
+
+<div class="overlay page training" id="training" hidden role="region" aria-labelledby="training-title">
+  <div class="page-bar"><button type="button" class="navy back-home">← Family Wall</button><h2 id="training-title">Training</h2>
+    <button type="button" class="primary" id="training-add">+ Add person</button></div>
+  <div class="training-lanes" id="training-lanes"></div>
+</div>
+
+<dialog id="train-pick" aria-labelledby="train-pick-title">
+  <div class="dialog-head"><h2 id="train-pick-title">Who is training?</h2><button type="button" class="close-x" data-close aria-label="Close">✕</button></div>
+  <div class="menu-list" id="train-pick-list"></div>
+</dialog>
 
 <div class="overlay app-panel" id="app-panel" hidden>
   <div class="page-bar"><button type="button" class="primary back-home" id="panel-back">← Family Wall</button><h2 id="panel-title"></h2></div>

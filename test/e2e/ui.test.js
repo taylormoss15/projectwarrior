@@ -231,7 +231,7 @@ test('saved workout from Log activity: 8, 8, 6 at 245 lb', async () => {
   const r = await adminPage.request.post(server.base + '/api/admin/templates', { headers: { Origin: server.base }, data: { personId: taylor.id, name: 'Leg day', exercises: [{ exercise: 'Squat', sets: 3, reps: 8, load: 245, unit: 'lb' }] } });
   assert.equal(r.status(), 200);
   await card('Taylor').locator('.log-btn').click();
-  await boardPage.click('#profile-dialog button:has-text("Leg day")');
+  await boardPage.click('#profile-dialog button[aria-label="Quick log Leg day"]');
   await boardPage.click('button[aria-label="Decrease Squat set 3 reps"]');
   await boardPage.click('button[aria-label="Decrease Squat set 3 reps"]');
   await shot(boardPage, 'saved-workout');
@@ -240,6 +240,75 @@ test('saved workout from Log activity: 8, 8, 6 at 245 lb', async () => {
   assert.match(await boardPage.textContent('#profile-dialog'), /Squat 3×8 @ 245 lb/, 'template still 3 × 8 at 245');
   await boardPage.click('#profile-dialog [data-close]');
   assert.doesNotMatch(await boardPage.textContent('#cards'), /Squat/);
+});
+
+test('time quick keys, rest timer presets, and the stopwatch mode switch', async () => {
+  await openRow('Taylor', 'Plank');
+  await boardPage.click('#entry-keypad .quick button:has-text("1:")');
+  await pressKeys('#entry-keypad', ['3', '0']);
+  assert.equal(await boardPage.inputValue('#entry-input'), '1:30');
+  await boardPage.click('#goal-dialog [data-close]');
+  await boardPage.click('#start-timer');
+  await boardPage.waitForSelector('#stopwatch-dialog[open]');
+  await boardPage.click('#timer-modes [data-mode=rest]');
+  await boardPage.click('#rest-presets [data-rest="60"]');
+  assert.equal(await boardPage.textContent('#clock-phase'), 'Resting 1:00');
+  assert.match(await boardPage.textContent('#clock'), /^(1:00|0:59)$/);
+  assert.ok(await boardPage.locator('#rest-plus').isVisible());
+  await boardPage.click('#rest-plus');
+  await boardPage.waitForFunction(() => /^1:(2|3)\d$/.test(document.querySelector('#clock').textContent));
+  await boardPage.click('#clock-action');
+  assert.equal(await boardPage.textContent('#clock-phase'), 'Rest canceled');
+  await boardPage.click('#timer-modes [data-mode=stopwatch]');
+  assert.equal(await boardPage.textContent('#clock-action'), 'Start');
+  await boardPage.click('#clock-close');
+});
+
+test('training mode walks two people through their workouts at the same time', async () => {
+  const ov = await (await adminPage.request.get(server.base + '/api/admin/overview')).json();
+  const heather = ov.people.find((p) => p.name === 'Heather');
+  await adminPage.request.post(server.base + '/api/admin/templates', { headers: { Origin: server.base }, data: { personId: heather.id, name: 'Upper', exercises: [{ exercise: 'Bench', sets: 1, reps: 5, load: 95, unit: 'lb', rest: '1:00' }] } });
+  boardPage.on('dialog', (d) => d.accept());
+  await boardPage.click('.dock-links [data-page=training]');
+  await boardPage.waitForSelector('#training:not([hidden]) .lane-empty');
+  for (const [person, workout] of [['Taylor', 'Leg day'], ['Heather', 'Upper']]) {
+    await boardPage.click('#training-add');
+    await boardPage.click(`#train-pick-list button:has-text("${person}")`);
+    await boardPage.click(`#train-pick-list button:has-text("${workout}")`);
+  }
+  assert.equal(await boardPage.locator('.lane').count(), 2);
+  assert.equal(await boardPage.textContent('#dock-training'), 'Training (2)');
+  const taylor = boardPage.locator('.lane', { has: boardPage.locator('h3', { hasText: 'Taylor' }) });
+  assert.match(await taylor.textContent(), /Squat.*Set 1 of 3 · plan 8 reps @ 245 lb/);
+  await taylor.locator('button:has-text("Done ✓")').click();
+  assert.match(await taylor.locator('.rest-left').textContent(), /^1:(30|29|28)$/, 'default rest 1:30 starts');
+  assert.match(await taylor.textContent(), /Next: Squat · set 2 of 3/);
+  // Heather keeps her own place while Taylor rests.
+  const heatherLane = boardPage.locator('.lane', { has: boardPage.locator('h3', { hasText: 'Heather' }) });
+  assert.match(await heatherLane.textContent(), /Bench.*Set 1 of 1/);
+  // Lanes survive a reload of the board.
+  await boardPage.reload();
+  await boardPage.waitForSelector('.card');
+  assert.equal(await boardPage.textContent('#dock-training'), 'Training (2)');
+  await boardPage.click('.dock-links [data-page=training]');
+  await taylor.locator('button:has-text("Skip rest")').click();
+  await taylor.locator('button:has-text("Done ✓")').click();
+  await taylor.locator('button:has-text("Skip rest")').click();
+  await taylor.locator('button[aria-label="Decrease Taylor reps"]').click();
+  await taylor.locator('button[aria-label="Decrease Taylor reps"]').click();
+  await taylor.locator('button:has-text("Done ✓")').click();
+  await taylor.locator('button:has-text("Save workout")').click();
+  await boardPage.waitForSelector('#toast:has-text("Saved Leg day for Taylor · 3 sets")');
+  assert.equal(await boardPage.locator('.lane').count(), 1);
+  await heatherLane.locator('button[aria-label="End Heather\'s training"]').click();
+  await boardPage.waitForSelector('.lane-empty');
+  assert.equal(await boardPage.textContent('#dock-training'), 'Training');
+  boardPage.removeAllListeners('dialog');
+  await boardPage.click('#training .back-home');
+  await card('Taylor').locator('.log-btn').click();
+  await boardPage.waitForSelector('#profile-dialog[open] .workout-log');
+  assert.match(await boardPage.locator('#profile-dialog .workout-log li').first().textContent(), /Leg day.*Squat 8 @ 245 lb · Squat 8 @ 245 lb · Squat 6 @ 245 lb/);
+  await boardPage.click('#profile-dialog [data-close]');
 });
 
 test('replace Will’s pullups with a 20-second dead hang; pullups stay under Past exercises', async () => {

@@ -202,7 +202,14 @@ function cleanExercises(list) {
     if (!Number.isInteger(sets) || sets < 1 || sets > 20) throw new HttpError(400, `${exercise}: sets must be 1–20.`);
     if (!Number.isInteger(reps) || reps < 1 || reps > 1000) throw new HttpError(400, `${exercise}: reps must be a whole number.`);
     if (load !== null && (!Number.isFinite(load) || load < 0 || load > 5000)) throw new HttpError(400, `${exercise}: enter a valid load.`);
-    return { exercise, sets, reps, load, unit: text(e.unit, 10) || 'lb' };
+    // Rest after each set, for training mode: m:ss or digits (130 = 1:30); blank uses the default.
+    let rest = null;
+    if (e.rest !== undefined && e.rest !== null && String(e.rest).trim() !== '') {
+      const parsed = typeof e.rest === 'number' ? { ok: Number.isInteger(e.rest) && e.rest >= 0, value: e.rest } : parseValue('seconds', String(e.rest), { allowZero: true });
+      if (!parsed.ok || parsed.value > 1200) throw new HttpError(400, `${exercise}: rest must be a time such as 1:30 (up to 20:00).`);
+      rest = parsed.value;
+    }
+    return { exercise, sets, reps, load, unit: text(e.unit, 10) || 'lb', rest };
   });
 }
 
