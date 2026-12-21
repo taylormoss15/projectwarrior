@@ -20,6 +20,9 @@
 .segmented button { border: 0; background: transparent; min-height: 46px; padding: 8px 16px; border-radius: 9px; color: var(--muted); }
 .segmented button[aria-pressed="true"] { background: var(--navy); color: var(--on-navy); }
 .segmented.small button { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+.fs-btn { display: inline-flex; gap: 8px; align-items: center; }
+.fs-btn[hidden] { display: none; }
+.fs-btn svg { width: 20px; height: 20px; }
 .timer-btn { display: inline-flex; gap: 10px; align-items: center; border-radius: 99px; padding: 10px 24px; font-size: clamp(16px, 1.05vw, 21px); min-height: 56px; }
 .timer-btn svg, .sleep-btn svg { width: 24px; height: 24px; }
 .when { display: flex; align-items: baseline; gap: 18px; padding-left: 18px; border-left: 1px solid var(--rule); font-variant-numeric: tabular-nums; }

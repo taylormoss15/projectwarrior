@@ -101,6 +101,29 @@ test('Overview and All goals keep card positions; rows open the right member and
   await boardPage.click('#goal-dialog [data-close]');
 });
 
+test('tapping outside a dialog closes it; tapping inside does not', async () => {
+  await openRow('Taylor', 'Pushups');
+  await boardPage.click('#goal-title');
+  assert.ok(await boardPage.locator('#goal-dialog').evaluate((d) => d.open), 'click inside keeps it open');
+  await boardPage.mouse.click(8, 8);
+  assert.equal(await boardPage.locator('#goal-dialog').evaluate((d) => d.open), false, 'click on the backdrop closes it');
+  await boardPage.click('.dock-links [data-page=apps]');
+  await boardPage.waitForSelector('#apps-dialog[open]');
+  await boardPage.mouse.click(1910, 1070);
+  assert.equal(await boardPage.locator('#apps-dialog').evaluate((d) => d.open), false);
+});
+
+test('full screen button enters and leaves full screen', async () => {
+  const btn = boardPage.locator('#fullscreen-toggle');
+  assert.ok(await btn.isVisible());
+  await btn.click();
+  await boardPage.waitForFunction(() => !!document.fullscreenElement);
+  assert.equal(await btn.textContent(), 'Exit full screen');
+  await btn.click();
+  await boardPage.waitForFunction(() => !document.fullscreenElement);
+  assert.equal(await btn.textContent(), 'Full screen');
+});
+
 test('touch logging: 37 pushups, toast with Undo, then keyboard entry reaches 50 with kudos', async () => {
   await openRow('Taylor', 'Pushups');
   await pressKeys('#entry-keypad', ['3', '7']);

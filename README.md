@@ -138,7 +138,7 @@ Then complete step 5 above.
 
 1. On the touchscreen computer, open `https://<your-worker>/` in Chrome or Edge.
 2. Choose **Pair this board**. On a laptop, open **Admin → Apps and board → Create pairing code**, then type the 6 digits on the touchscreen keypad. The board stays signed in for about a year, or until you choose **Sign out all boards** in admin.
-3. Make it full screen. Pick one:
+3. Make it full screen. The simplest way is the **Full screen** button in the board’s header: tap it once after the page loads. Browsers leave full screen when the page reloads, so tap it again after a restart. For a screen that starts full screen on its own, launch the browser in app or kiosk mode instead. Pick one:
    - Chrome app window: `chrome --app=https://<your-worker>/ --start-fullscreen --noerrdialogs --disable-session-crashed-bubble --overscroll-history-navigation=0`
    - Fully locked kiosk: add `--kiosk`. In `--kiosk` mode, apps set to **New tab** are hard to leave. Set TV and Videos to **Panel on the board** (the site must allow embedding, for example YouTube embed or playlist links), or use the app-window mode above so the OS tab switcher stays available.
 4. Check that the display scaling gives a CSS viewport of about 1920×1080. In the browser console, `innerWidth` × `innerHeight` should report it. A 4K panel at 200% scaling is ideal. The layout fits with no scrolling at 1920×1080 or larger and switches to two columns below 1100 px.

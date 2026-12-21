@@ -26,6 +26,40 @@ document.addEventListener('click', (e) => {
   if (closer) closeDialog(closer.closest('dialog'));
 });
 
+// Tapping the dimmed area outside an open dialog closes it. A click on the backdrop is
+// reported on the <dialog> element itself, so check that it landed outside the box.
+document.addEventListener('click', (e) => {
+  const d = e.target;
+  if (!(d instanceof HTMLDialogElement) || !d.open) return;
+  const r = d.getBoundingClientRect();
+  const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  if (!inside) d.close();
+});
+
+// Full screen (browser Fullscreen API, with the Safari prefix). Browsers only allow it
+// from a tap or click, and leave full screen on reload, so the button stays available.
+const fsButton = document.querySelector('#fullscreen-toggle');
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const fsSupported = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function syncFullscreen() {
+  const on = !!fsElement();
+  fsButton.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen';
+  fsButton.setAttribute('aria-pressed', String(on));
+}
+if (fsSupported) {
+  fsButton.hidden = false;
+  fsButton.addEventListener('click', async () => {
+    const root = document.documentElement;
+    try {
+      if (fsElement()) await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+      else await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+    } catch { /* the browser refused; the button simply stays as it was */ }
+    syncFullscreen();
+  });
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  document.addEventListener('webkitfullscreenchange', syncFullscreen);
+}
+
 let toastTimer;
 function toast(message, undo) {
   $('#toast-text').textContent = message;
