@@ -484,3 +484,30 @@ test('reduced motion hides confetti; small screens use a two-column grid', async
   await ctx.close();
   assert.deepEqual(errors, [], 'no page errors');
 });
+
+test('a TV that forgot its sign-in gets back in with the board link or the PIN', async () => {
+  // Admin creates the board link from the Apps and board page.
+  await adminPage.goto(server.base + '/admin#apps');
+  await adminPage.click('button:has-text("Create board link")');
+  const link = await adminPage.inputValue('input[aria-label="Board link"]');
+  assert.match(link, /\/b\/[0-9a-f]{64}$/);
+  const tv = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const page = await tv.newPage();
+  await page.goto(link);
+  await page.waitForSelector('.card');
+  assert.equal(new URL(page.url()).pathname, '/');
+  await tv.close();
+  // PIN sign-in (the PIN 2468 is on from the earlier test).
+  await adminPage.goto(server.base + '/admin#apps');
+  await adminPage.check('input[aria-label="Let the board PIN sign a board in"]');
+  await adminPage.click('.card:has(h3:has-text("Keep the board signed in")) button:has-text("Save")');
+  await adminPage.waitForSelector('.flash:has-text("PIN sign-in is on")');
+  const tv2 = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const p2 = await tv2.newPage();
+  await p2.goto(server.base + '/');
+  await p2.waitForSelector('#pin:not([hidden])');
+  for (const d of '2468') await p2.locator('#pin-keypad button', { hasText: new RegExp(`^${d}$`) }).click();
+  await p2.click('#pin-form button[type=submit]');
+  await p2.waitForSelector('.card');
+  await tv2.close();
+});

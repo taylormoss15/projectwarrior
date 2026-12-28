@@ -323,6 +323,42 @@ test('board PIN unlocks everyday use; admin still needs the password', async () 
   assert.equal((await board('/api/state')).status, 200);
 });
 
+test('board link and optional PIN sign-in get a forgetful TV back in', async () => {
+  const link = (await admin('/api/admin/board-link', { method: 'POST', body: {} })).data.url;
+  const path = new URL(link).pathname;
+  assert.match(path, /^\/b\/[0-9a-f]{64}$/);
+  const tv = client(server.base);
+  const res = await tv(path, { raw: true });
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), '/');
+  assert.match(res.headers.getSetCookie().join(';'), /wk_board=.*SameSite=Lax/);
+  assert.equal((await tv('/api/state')).status, 200, 'board link signs the board in');
+  assert.equal((await tv('/api/admin/overview')).status, 401, 'never admin');
+  assert.equal((await tv(path, { raw: true })).headers.get('location'), '/', 'already signed in: no new session');
+  const stranger = client(server.base);
+  assert.equal((await stranger('/b/' + '0'.repeat(64), { raw: true })).headers.get('location'), '/login?link=invalid');
+  const newer = (await admin('/api/admin/board-link', { method: 'POST', body: {} })).data.url;
+  assert.equal((await client(server.base)(path, { raw: true })).headers.get('location'), '/login?link=invalid', 'replacing revokes the old link');
+  await admin('/api/admin/board-link', { method: 'DELETE' });
+  assert.equal((await client(server.base)(new URL(newer).pathname, { raw: true })).headers.get('location'), '/login?link=invalid', 'turned off');
+  assert.equal((await tv('/api/state')).status, 200, 'boards already signed in stay in');
+
+  // PIN sign-in is off until the owner turns it on.
+  const kiosk = client(server.base);
+  await admin('/api/admin/pin', { method: 'POST', body: { pin: '1357' } });
+  assert.equal((await kiosk('/api/auth/pin-signin', { method: 'POST', body: { pin: '1357' } })).status, 403);
+  await admin('/api/admin/settings', { method: 'PUT', body: { board: { pinSignIn: true } } });
+  assert.equal((await kiosk('/api/auth/status')).data.pinSignIn, true);
+  assert.equal((await kiosk('/api/auth/pin-signin', { method: 'POST', body: { pin: '0000' } })).status, 403);
+  assert.equal((await kiosk('/api/auth/pin-signin', { method: 'POST', body: { pin: '1357' } })).status, 200);
+  assert.equal((await kiosk('/api/state')).status, 200);
+  assert.equal((await kiosk('/api/admin/overview')).status, 401);
+  await admin('/api/admin/settings', { method: 'PUT', body: { board: { pinSignIn: false } } });
+  await admin('/api/admin/pin', { method: 'POST', body: { pin: null } });
+  await board('/api/auth/unlock', { method: 'POST', body: { pin: '1357' } });
+  assert.equal((await board('/api/state')).status, 200);
+});
+
 test('theme and view persist in D1; admin settings validate', async () => {
   await board('/api/board/prefs', { method: 'PUT', body: { theme: 'dark', view: 'all' } });
   const s = await state();

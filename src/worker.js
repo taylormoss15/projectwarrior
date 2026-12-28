@@ -50,6 +50,7 @@ async function authApi(request, env, url, sessions) {
       setupRequired: !adminHash,
       setupTokenConfigured: !!env.SETUP_TOKEN,
       pinEnabled: !!pinHash,
+      pinSignIn: !!(pinHash && settings.board?.pinSignIn),
       admin: !!sessions.admin,
       board: !!sessions.board,
       locked: !!(sessions.board && pinHash && sessions.board.locked),
@@ -132,6 +133,26 @@ async function authApi(request, env, url, sessions) {
     return json({ ok: true, next: '/' }, 200, [sessionCookie(request, 'board', token)]);
   }
 
+  // Optional: sign a board in with the board PIN instead of a pairing code. Off unless the
+  // owner turns it on in admin. Wrong PINs are limited per device and across the whole site.
+  if (path === '/api/auth/pin-signin') {
+    const settings = await getSettings(db);
+    if (!pinHash || !settings.board?.pinSignIn) throw new HttpError(403, 'PIN sign-in is off. Pair this board with a code from admin.');
+    const bucket = 'pinsignin:' + ip;
+    const site = { max: 20, window: 3600 * 1000 };
+    if (await isRateLimited(db, bucket) || await isRateLimited(db, 'pinsignin:all', site)) {
+      throw new HttpError(429, 'Too many wrong PINs. Wait a while, or pair with a code from admin.');
+    }
+    if (!(await verifySecret(String(body.pin || ''), pinHash))) {
+      await recordFailure(db, bucket);
+      await recordFailure(db, 'pinsignin:all');
+      throw new HttpError(403, 'PIN is incorrect.');
+    }
+    await clearFailures(db, bucket);
+    const token = await createSession(db, 'board', 'Signed in with board PIN');
+    return json({ ok: true, next: '/' }, 200, [sessionCookie(request, 'board', token)]);
+  }
+
   if (path === '/api/auth/unlock') {
     if (!sessions.board) throw new HttpError(401, 'This board is not paired.');
     if (!pinHash) return json({ ok: true });
@@ -190,6 +211,26 @@ async function pages(request, env, url) {
   const htmlHeaders = { 'Cache-Control': 'no-store' };
   if (PUBLIC_PATHS.has(path)) return withHeaders(await env.ASSETS.fetch(request), path === '/login' ? htmlHeaders : {});
   if (path === '/login.html') return redirect('/login');
+  // Board link: a secret, revocable URL from admin that signs a board in. Bookmark it on the
+  // TV so a browser that forgets its cookies on power-off gets back in with one tap.
+  const link = path.match(/^\/b\/([0-9a-f]{64})$/);
+  if (link || path.startsWith('/b/')) {
+    const db = env.DB;
+    const sessions = await loadSessions(db, request);
+    if (sessions.board || sessions.admin) return redirect('/');
+    const bucket = 'link:' + clientIp(request);
+    const stored = await getMeta(db, 'board_key_hash');
+    if (await isRateLimited(db, bucket)) return redirect('/login?link=limited');
+    if (!link || !stored || (await sha256(link[1])) !== stored) {
+      await recordFailure(db, bucket);
+      return redirect('/login?link=invalid');
+    }
+    await db.prepare('DELETE FROM auth_sessions WHERE expires_at < ?').bind(nowIso()).run();
+    const token = await createSession(db, 'board', 'Board link');
+    const res = redirect('/');
+    res.headers.append('Set-Cookie', sessionCookie(request, 'board', token));
+    return res;
+  }
   const sessions = await loadSessions(env.DB, request);
   const adminHash = await getMeta(env.DB, 'admin_hash');
   if (!adminHash) return redirect('/login');

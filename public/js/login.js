@@ -54,16 +54,26 @@ async function init() {
   if (status.admin && params.get('mode') !== 'admin') { location.href = '/admin'; return; }
   if (status.board) { location.href = '/'; return; }
   $('#signin').hidden = false;
-  const tabs = { pair: $('#tab-pair'), admin: $('#tab-admin') };
+  const tabs = { pin: $('#tab-pin'), pair: $('#tab-pair'), admin: $('#tab-admin') };
   const show = (which) => {
     for (const [k, tab] of Object.entries(tabs)) {
       tab.setAttribute('aria-selected', String(k === which));
       $('#' + k).hidden = k !== which;
     }
   };
-  tabs.pair.addEventListener('click', () => show('pair'));
-  tabs.admin.addEventListener('click', () => show('admin'));
+  for (const [k, tab] of Object.entries(tabs)) tab.addEventListener('click', () => show(k));
+  if (status.pinSignIn) { tabs.pin.hidden = false; show('pin'); }
   if (params.get('mode') === 'admin') show('admin');
+  const linkProblem = { invalid: 'That board link is no longer valid. Create a new one in admin.', limited: 'Too many tries with a bad link. Wait 15 minutes.' }[params.get('link')];
+  if (linkProblem) { $('#link-error').textContent = linkProblem; $('#link-error').hidden = false; }
+
+  buildKeypad($('#pin-keypad'), $('#pin-code'), { maxLength: 8 });
+  $('#pin-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#pin-error').textContent = '';
+    try { location.href = (await post('/api/auth/pin-signin', { pin: $('#pin-code').value })).next; }
+    catch (err) { $('#pin-error').textContent = err.message; $('#pin-code').value = ''; }
+  });
 
   buildKeypad($('#pair-keypad'), $('#pair-code'), { maxLength: 6 });
   $('#pair-form').addEventListener('submit', async (e) => {

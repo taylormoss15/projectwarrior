@@ -360,6 +360,8 @@ function renderApps() {
   const cur = el('input', { type: 'password', autocomplete: 'current-password' });
   const npw = el('input', { type: 'password', autocomplete: 'new-password' });
   const codeBox = el('div');
+  const linkBox = el('div');
+  const pinSignIn = el('input', { type: 'checkbox', checked: !!b.pinSignIn, 'aria-label': 'Let the board PIN sign a board in' });
   const save = async (body, msg) => { try { await call('/api/admin/settings', { method: 'PUT', body }); flash(msg); await load(); } catch (err) { flash(err.message, true); } };
   put($('#apps'),
     el('h2', { text: 'Apps and board' }),
@@ -372,6 +374,28 @@ function renderApps() {
       el('h3', { text: 'Paired boards', style: 'margin-top:16px' }),
       data.boards.length ? el('table', {}, el('tbody', {}, ...data.boards.map((x) => el('tr', {}, el('td', { text: x.label || 'Board' }), el('td', { text: 'Paired ' + x.created_at.slice(0, 10) }), el('td', { text: 'Last seen ' + x.last_seen.slice(0, 16).replace('T', ' ') + ' UTC' }), el('td', { text: x.locked ? 'Locked' : 'Unlocked' }))))) : el('p', { class: 'muted', text: 'No boards paired yet.' }),
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'danger', text: 'Sign out all boards', onclick: async () => { if (!confirm('Sign out every paired board? Each will need a new pairing code.')) return; await call('/api/admin/boards/revoke', { method: 'POST', body: {} }); flash('All boards signed out'); await load(); } }))),
+    el('div', { class: 'card' }, el('h3', { text: 'Keep the board signed in' }),
+      el('p', { text: 'Some TV browsers forget their sign-in when the TV turns off. A board link signs the board straight back in. Open it on the TV, then save it as a favorite or as the browser’s home page.' }),
+      data.boardLink ? el('p', { class: 'muted', text: 'A board link is active. Creating a new one stops the old link from working.' }) : null,
+      el('div', { class: 'row' },
+        el('button', { type: 'button', class: 'primary', text: data.boardLink ? 'Create a new board link' : 'Create board link', onclick: async () => {
+          if (data.boardLink && !confirm('Replace the current board link? The old one stops working, so update the TV favorite.')) return;
+          const r = await call('/api/admin/board-link', { method: 'POST', body: {} });
+          const field = el('input', { type: 'text', readonly: true, value: r.url, 'aria-label': 'Board link', style: 'width:100%;font-size:16px' });
+          put(linkBox, el('p', { class: 'muted', text: 'Keep this link private: anyone with it can open the board (not admin). Copy it now; it is shown once.' }), field,
+            el('div', { class: 'actions', style: 'justify-content:flex-start' },
+              el('button', { type: 'button', text: 'Copy link', onclick: async () => { try { await navigator.clipboard.writeText(r.url); flash('Board link copied'); } catch { field.select(); } } })));
+          field.select();
+          data.boardLink = true;
+        } }),
+        data.boardLink ? el('button', { type: 'button', class: 'danger', text: 'Turn off board link', onclick: async () => {
+          if (!confirm('Turn off the board link? Boards already signed in stay signed in.')) return;
+          await call('/api/admin/board-link', { method: 'DELETE' }); flash('Board link turned off'); await load();
+        } }) : null),
+      linkBox,
+      el('label', { style: 'display:flex;gap:8px;align-items:center;margin-top:14px' }, pinSignIn,
+        'Let the board PIN sign a board in (no pairing code needed). Simpler, but a 4-digit PIN is easier to guess than a link; wrong tries are limited.'),
+      el('div', { class: 'actions' }, el('button', { type: 'button', text: 'Save', onclick: () => save({ board: { pinSignIn: pinSignIn.checked } }, pinSignIn.checked ? (data.pinEnabled ? 'PIN sign-in is on' : 'PIN sign-in saved · turn on a board PIN below to use it') : 'PIN sign-in is off') }))),
     el('div', { class: 'card' }, el('h3', { text: 'Board PIN' }),
       el('p', { text: data.pinEnabled ? 'A board PIN is on. It unlocks everyday use (viewing, timing, logging) after sleep or a manual lock. Settings and backups still need the admin password.' : 'No board PIN. The paired board stays ready to use.' }),
       el('div', { class: 'row' }, field(data.pinEnabled ? 'New PIN (4–8 digits)' : 'Set a PIN (4–8 digits)', pin, 'narrow'),

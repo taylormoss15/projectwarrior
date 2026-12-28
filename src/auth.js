@@ -44,7 +44,10 @@ export function readCookies(request) {
 export function sessionCookie(request, kind, token) {
   const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
   const maxAge = token ? Math.floor(LIFETIME[kind] / 1000) : 0;
-  return `${COOKIE[kind]}=${token || ''}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`;
+  // The board cookie is Lax so the board still opens when launched from a TV app launcher or
+  // bookmark (a top-level visit from outside the site); writes are still same-origin checked.
+  const sameSite = kind === 'board' ? 'Lax' : 'Strict';
+  return `${COOKIE[kind]}=${token || ''}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAge}${secure}`;
 }
 
 export async function createSession(db, kind, label = '') {
@@ -84,20 +87,21 @@ export async function destroySession(db, session) {
   if (session) await db.prepare('DELETE FROM auth_sessions WHERE token_hash = ?').bind(session.token_hash).run();
 }
 
-// Rate limiting: at most MAX failures per bucket per WINDOW.
+// Rate limiting: at most `max` failures per bucket per `window` (defaults: 5 per 15 minutes).
 const MAX_FAILURES = 5;
 const WINDOW = 15 * 60 * 1000;
+const KEEP_ATTEMPTS = 24 * 3600 * 1000;
 export const clientIp = (request) => request.headers.get('CF-Connecting-IP') || 'local';
 
-export async function isRateLimited(db, bucket) {
+export async function isRateLimited(db, bucket, { max = MAX_FAILURES, window = WINDOW } = {}) {
   const row = await db.prepare('SELECT COUNT(*) AS n FROM auth_attempts WHERE bucket = ? AND at > ?')
-    .bind(bucket, Date.now() - WINDOW).first();
-  return row.n >= MAX_FAILURES;
+    .bind(bucket, Date.now() - window).first();
+  return row.n >= max;
 }
 export async function recordFailure(db, bucket) {
   await db.batch([
     db.prepare('INSERT INTO auth_attempts (bucket, at) VALUES (?, ?)').bind(bucket, Date.now()),
-    db.prepare('DELETE FROM auth_attempts WHERE at < ?').bind(Date.now() - WINDOW),
+    db.prepare('DELETE FROM auth_attempts WHERE at < ?').bind(Date.now() - KEEP_ATTEMPTS),
   ]);
 }
 export async function clearFailures(db, bucket) {

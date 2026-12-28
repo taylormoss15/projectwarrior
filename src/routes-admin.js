@@ -37,6 +37,7 @@ async function overview(db) {
     templates: templates.results.map((x) => ({ id: x.id, personId: x.person_id, name: x.name, exercises: JSON.parse(x.exercises), updatedAt: x.updated_at })),
     settings,
     pinEnabled: !!pinHash,
+    boardLink: !!(await getMeta(db, 'board_key_hash')),
     boards: boards.results,
   };
 }
@@ -236,6 +237,7 @@ async function saveSettings(db, body) {
     }
     if (body.board.sleepMinutes !== undefined) b.sleepMinutes = Math.max(0, Math.min(240, Number(body.board.sleepMinutes) || 0));
     if (body.board.lockOnSleep !== undefined) b.lockOnSleep = !!body.board.lockOnSleep;
+    if (body.board.pinSignIn !== undefined) b.pinSignIn = !!body.board.pinSignIn;
     if (body.board.sampleData !== undefined) b.sampleData = !!body.board.sampleData;
     stmts.push(putSetting(db, 'board', b));
   }
@@ -399,6 +401,15 @@ export async function handleAdmin(request, env, url, session) {
   if (path === '/pin' && method === 'POST') return setPin(db, body);
   if (path === '/password' && method === 'POST') return changePassword(db, body, session);
   if (path === '/pair' && method === 'POST') return pairCode(db);
+  if (path === '/board-link' && method === 'POST') {
+    const key = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await setMeta(db, 'board_key_hash', await sha256(key)).run();
+    return { url: `${url.origin}/b/${key}` };
+  }
+  if (path === '/board-link' && method === 'DELETE') {
+    await deleteMeta(db, 'board_key_hash').run();
+    return { ok: true };
+  }
   if (path === '/boards/revoke' && method === 'POST') {
     await db.prepare("DELETE FROM auth_sessions WHERE kind = 'board'").run();
     return { ok: true };
