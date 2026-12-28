@@ -404,3 +404,17 @@ test('rate limiting on admin sign-in', async () => {
   const r = await anon('/api/auth/login', { method: 'POST', body: { password: ADMIN_PASSWORD } });
   assert.equal(r.status, 429, 'locked out after repeated failures even with the right password');
 });
+
+test('forgot password: the setup token resets the admin password and clears the lockout', async () => {
+  const anon = client(server.base);
+  // The previous test locked admin sign-in for this address.
+  assert.equal((await anon('/api/auth/login', { method: 'POST', body: { password: ADMIN_PASSWORD } })).status, 429);
+  assert.equal((await anon('/api/auth/reset', { method: 'POST', body: { setupToken: 'wrong', password: 'a brand new password' } })).status, 403);
+  assert.equal((await anon('/api/auth/reset', { method: 'POST', body: { setupToken: SETUP_TOKEN, password: 'short' } })).status, 400);
+  const r = await anon('/api/auth/reset', { method: 'POST', body: { setupToken: SETUP_TOKEN, password: 'a brand new password' } });
+  assert.equal(r.status, 200);
+  assert.equal((await anon('/api/admin/overview')).status, 200, 'signed in after reset');
+  const fresh = client(server.base);
+  assert.equal((await fresh('/api/auth/login', { method: 'POST', body: { password: ADMIN_PASSWORD } })).status, 403, 'old password gone');
+  assert.equal((await fresh('/api/auth/login', { method: 'POST', body: { password: 'a brand new password' } })).status, 200, 'lockout cleared, new password works');
+});

@@ -229,21 +229,7 @@ Never edit a migration that has already run in production. Add a new one instead
 ## Backups and recovery
 
 - **Backups:** **Admin → Data → Download backup** saves a JSON file of every family table and setting, without passwords or PINs. **Restore** shows what will be replaced and needs you to type `REPLACE`. D1 also keeps its own point-in-time history: see `npx wrangler d1 time-travel --help`.
-- **Recover a lost admin password.** This needs access to the Cloudflare account, so only the owner can do it.
-
-  1. Remove the password verifier and sign out admin sessions. Family data, results, and paired boards are kept.
-
-     ```bash
-     npx wrangler d1 execute warrior-kid-db --remote --command "DELETE FROM meta WHERE key='admin_hash'; DELETE FROM auth_sessions WHERE kind='admin';"
-     ```
-
-  2. Optionally rotate the setup token.
-
-     ```bash
-     npx wrangler secret put SETUP_TOKEN
-     ```
-
-  3. Open `/login`. Setup appears again. Enter the setup token and choose a new password. The existing roster is kept: setup only adds family members when there are none.
+- **Recover a lost admin password.** On the sign-in page, choose **Admin sign-in → Forgot password?**, enter the `SETUP_TOKEN` secret and a new password. If you've forgotten the setup token too, set a new value in Cloudflare (**Workers & Pages → projectwarrior → Settings → Variables and Secrets → SETUP_TOKEN → Edit**), save, and use that. A reset signs out other admin sessions and clears sign-in lockouts. Family data and paired boards are untouched. After 5 wrong passwords, sign-in pauses for 15 minutes, even for the right password.
 
 - **Forgot the board PIN?** Change or turn it off in **Admin → Apps and board**.
 

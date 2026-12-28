@@ -98,6 +98,29 @@ async function authApi(request, env, url, sessions) {
     return json({ ok: true }, 200, [sessionCookie(request, 'admin', token)]);
   }
 
+  // Forgot password: the owner proves control of the Cloudflare account with the
+  // SETUP_TOKEN secret (changeable any time in the dashboard) and sets a new password.
+  if (path === '/api/auth/reset') {
+    if (!adminHash) throw new HttpError(409, 'Complete first-time setup.');
+    if (!env.SETUP_TOKEN) throw new HttpError(503, 'Set the SETUP_TOKEN secret in Cloudflare first (see README).');
+    const bucket = 'reset:' + ip;
+    if (await isRateLimited(db, bucket)) throw new HttpError(429, 'Too many attempts. Wait 15 minutes.');
+    if (String(body.setupToken || '') !== env.SETUP_TOKEN) {
+      await recordFailure(db, bucket);
+      throw new HttpError(403, 'Setup token is incorrect.');
+    }
+    const password = String(body.password || '');
+    if (password.length < 10) throw new HttpError(400, 'Use an admin password of at least 10 characters.');
+    await db.batch([
+      setMeta(db, 'admin_hash', await hashSecret(password)),
+      db.prepare("DELETE FROM auth_sessions WHERE kind = 'admin'"),
+      db.prepare("DELETE FROM auth_attempts WHERE bucket LIKE 'login:%'"),
+    ]);
+    await clearFailures(db, bucket);
+    const token = await createSession(db, 'admin', 'password reset');
+    return json({ ok: true, next: '/admin' }, 200, [sessionCookie(request, 'admin', token)]);
+  }
+
   if (path === '/api/auth/login') {
     if (!adminHash) throw new HttpError(409, 'Complete first-time setup.');
     const bucket = 'login:' + ip;

@@ -75,7 +75,16 @@
           <label><input type="radio" name="device" value="board"> Sign in this device as the family board</label>
         </fieldset>
         <p class="error" id="login-error" role="alert"></p>
-        <div class="actions"><button class="primary" type="submit">Sign in</button></div>
+        <div class="actions"><button type="button" class="link" id="forgot-btn">Forgot password?</button><span class="spacer"></span><button class="primary" type="submit">Sign in</button></div>
+      </form>
+      <form id="reset-form" hidden novalidate>
+        <h3>Reset the admin password</h3>
+        <p class="muted small">Enter the <code>SETUP_TOKEN</code> secret from Cloudflare (<em>Workers &amp; Pages → projectwarrior → Settings → Variables and Secrets</em>). Forgot that too? Edit the secret there to any new value, save, and use that.</p>
+        <label>Setup token<input name="setupToken" type="password" autocomplete="off" required></label>
+        <label>New admin password (10+ characters)<input name="password" type="password" autocomplete="new-password" required></label>
+        <label>Confirm new password<input name="confirm" type="password" autocomplete="new-password" required></label>
+        <p class="error" id="reset-error" role="alert"></p>
+        <div class="actions"><button type="button" class="link" id="reset-cancel">Back to sign-in</button><span class="spacer"></span><button class="primary" type="submit">Set new password</button></div>
       </form>
     </div>
   </section>

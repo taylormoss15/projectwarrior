@@ -82,6 +82,17 @@ async function init() {
     try { location.href = (await post('/api/auth/pair', { code: $('#pair-code').value, label: 'Gym board' })).next; }
     catch (err) { $('#pair-error').textContent = err.message; }
   });
+  $('#forgot-btn').addEventListener('click', () => { $('#login-form').hidden = true; $('#reset-form').hidden = false; $('#reset-form').setupToken.focus(); });
+  $('#reset-cancel').addEventListener('click', () => { $('#reset-form').hidden = true; $('#login-form').hidden = false; });
+  $('#reset-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    $('#reset-error').textContent = '';
+    if (f.password.value.length < 10) { $('#reset-error').textContent = 'Use at least 10 characters.'; return; }
+    if (f.password.value !== f.confirm.value) { $('#reset-error').textContent = 'Passwords do not match.'; return; }
+    try { location.href = (await post('/api/auth/reset', { setupToken: f.setupToken.value, password: f.password.value })).next; }
+    catch (err) { $('#reset-error').textContent = err.message; }
+  });
   $('#login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('#login-error').textContent = '';
