@@ -168,7 +168,7 @@ test('touch logging: 37 pushups, toast with Undo, then keyboard entry reaches 50
   await openRow('Taylor', 'Pushups');
   await pressKeys('#entry-keypad', ['3', '7']);
   await boardPage.click('#save-result');
-  await boardPage.waitForSelector('#toast:has-text("Saved 37 reps for Taylor · Pushups")');
+  await boardPage.waitForSelector('#toast:has-text("New best! 37 reps for Taylor · Pushups")');
   await boardPage.click('#goal-dialog [data-close]');
   assert.match(await row('Taylor', 'Pushups').textContent(), /37\s*\/ 50/);
   await boardPage.click('#toast-undo');

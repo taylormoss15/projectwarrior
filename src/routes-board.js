@@ -37,6 +37,16 @@ function parseFor(metric, raw, opts) {
   return parsed.value;
 }
 
+// Flag each result that set a new best at the time (oldest first).
+function markPrs(metric, rows) {
+  let best = null;
+  return rows.map((r) => {
+    const pr = metric.aggregation === 'best' && r.source !== 'baseline' && (best === null || isBetter(metric.direction, r.value, best));
+    if (metric.aggregation === 'best' && (best === null || isBetter(metric.direction, r.value, best))) best = r.value;
+    return { ...r, pr };
+  });
+}
+
 export async function goalDetail(db, personId, metricId, rangeDays) {
   const settings = await getSettings(db);
   const tz = tzOf(settings);
@@ -63,11 +73,20 @@ export async function goalDetail(db, personId, metricId, rangeDays) {
     })).reverse(),
     // Offer "Set next goal" when the active target has been reached.
     canSetNext: !!active && reaches(metric.direction, summary.current, active.value),
-    history: live.slice().reverse().slice(0, 60).map((r) => ({
-      id: r.id, value: r.value, source: r.source, performedAt: r.performed_at, day: localDate(r.performed_at, tz),
+    history: markPrs(metric, live).reverse().slice(0, 60).map((r) => ({
+      id: r.id, value: r.value, source: r.source, performedAt: r.performed_at, day: localDate(r.performed_at, tz), pr: r.pr,
     })),
     today: localDate(now, tz),
   };
+}
+
+// Training days count: a result below the best never lowers it, and the message says so.
+function saveMessage(metric, person, value, prevBest) {
+  const what = `${formatWithUnit(metric.unit, value)} for ${person.name} · ${metric.name}`;
+  if (metric.aggregation !== 'best' || prevBest === null) return `Saved ${what}`;
+  if (isBetter(metric.direction, value, prevBest)) return `New best! ${what} 🎉`;
+  if (value === prevBest) return `Saved ${what} · matched your best 💪`;
+  return `Saved ${what} · best stays ${formatWithUnit(metric.unit, prevBest)} 💪`;
 }
 
 async function saveResult(db, body) {
@@ -106,7 +125,7 @@ async function saveResult(db, body) {
   return {
     replay: false,
     result: { id: row.id, value },
-    message: `Saved ${formatWithUnit(metric.unit, value)} for ${person.name} · ${metric.name}`,
+    message: saveMessage(metric, person, value, prevBest),
     personalBest: metric.aggregation === 'best' && prevBest !== null && isBetter(metric.direction, value, prevBest),
     celebrate: justReached ? { personId: person.id, personName: person.name, metricId: metric.id, metricName: metric.name, unit: metric.unit, direction: metric.direction, target: active.value } : null,
   };

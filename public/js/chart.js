@@ -28,7 +28,7 @@ export function renderChart(container, detail) {
   let start = rangeDays ? dayMs(today) - (rangeDays - 1) * 86400000 : Math.min(...days.map(dayMs));
   let end = dayMs(today);
   if (end - start < 86400000) start = end - 86400000;
-  const values = [...points.map((p) => p.value), ...ticks.map((t) => t.value), ...(target !== null ? [target] : [])];
+  const values = [...points.map((p) => p.value), ...points.filter((p) => p.dayBest !== undefined).map((p) => p.dayBest), ...ticks.map((t) => t.value), ...(target !== null ? [target] : [])];
   let lo = Math.min(...values), hi = Math.max(...values);
   if (metric.aggregation !== 'best' || metric.unit === 'reps') lo = Math.min(0, lo);
   if (hi === lo) hi = lo + 1;
@@ -70,16 +70,36 @@ export function renderChart(container, detail) {
     c.append(title);
     svg.append(c);
   }
+  const bestStyle = points.length && points[0].dayBest !== undefined;
   if (points.length) {
     const stroke = 'var(--progress)';
-    if (points.length > 1) {
-      svg.append(svgEl('polyline', { points: points.map((p) => `${x(p.day)},${y(p.value)}`).join(' '), fill: 'none', stroke, 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+    if (bestStyle) {
+      // Best so far as a staircase that only moves toward the goal, carried to today.
+      const stepPts = [];
+      points.forEach((p, i) => { if (i) stepPts.push(`${x(p.day)},${y(points[i - 1].value)}`); stepPts.push(`${x(p.day)},${y(p.value)}`); });
+      stepPts.push(`${x(today)},${y(points.at(-1).value)}`);
+      svg.append(svgEl('polyline', { points: stepPts.join(' '), fill: 'none', stroke, 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+      for (const p of points) {
+        const dot = p.pr
+          ? svgEl('circle', { cx: x(p.day), cy: y(p.dayBest), r: 6, fill: 'var(--accent)', stroke: 'var(--ink)', 'stroke-width': 1.5, class: 'pr-dot' })
+          : svgEl('circle', { cx: x(p.day), cy: y(p.dayBest), r: 4, fill: 'var(--panel)', stroke: 'var(--muted)', 'stroke-width': 1.5 });
+        const title = svgEl('title');
+        title.textContent = `${p.day} · ${formatValue(metric.unit, p.dayBest)}${p.pr ? ' · new best' : ''}`;
+        dot.append(title);
+        svg.append(dot);
+      }
+    } else {
+      if (points.length > 1) {
+        svg.append(svgEl('polyline', { points: points.map((p) => `${x(p.day)},${y(p.value)}`).join(' '), fill: 'none', stroke, 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+      }
+      for (const p of points) svg.append(svgEl('circle', { cx: x(p.day), cy: y(p.value), r: 4, fill: stroke }));
     }
-    for (const p of points) svg.append(svgEl('circle', { cx: x(p.day), cy: y(p.value), r: 4, fill: stroke }));
   }
   container.append(svg);
   const legend = document.createElement('div');
   legend.className = 'chart-legend';
-  legend.innerHTML = '<span>● Results</span><span>┄ Current target</span><span>| Prior target tick</span>';
+  legend.innerHTML = bestStyle
+    ? '<span>━ Best so far</span><span>● New best</span><span>○ Training day</span><span>┄ Target</span>'
+    : '<span>● Results</span><span>┄ Current target</span><span>| Prior target tick</span>';
   container.append(legend);
 }

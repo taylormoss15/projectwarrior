@@ -363,3 +363,5 @@ dialog.plan { width: min(1320px, calc(100vw - 24px)); }
 .goal-line.two > button { text-align: left; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 56px; }
 .goal-line.two > button span:last-child { color: inherit; opacity: .75; font-size: 14px; }
 .lane-hold { font-size: clamp(64px, 7vw, 120px); font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; color: var(--progress); line-height: 1; margin: 0; }
+
+.pr-tag { color: var(--good); font-weight: 800; }

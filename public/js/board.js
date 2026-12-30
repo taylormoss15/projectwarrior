@@ -262,7 +262,7 @@ function renderGoal() {
     m.direction === 'lower' ? el('small', { text: 'Faster is better: lower times fill the bar.' }) : null,
   );
   if (detail.current === null) sum.append(el('small', { text: 'No results yet. Log a first result below.' }));
-  $('#chart-scope').textContent = (m.aggregation === 'month_sum' ? 'Month-to-date running total' : m.aggregation === 'day_count' ? 'Check-in days' : 'Daily best') + ` · ${UNIT_LABEL[m.unit]}`;
+  $('#chart-scope').textContent = (m.aggregation === 'month_sum' ? 'Month-to-date running total' : m.aggregation === 'day_count' ? 'Check-in days' : 'Best so far · training days never lower it') + ` · ${UNIT_LABEL[m.unit]}`;
   for (const b of document.querySelectorAll('#range-buttons button')) b.setAttribute('aria-pressed', String(Number(b.dataset.range) === goalCtx.range));
   renderChart($('#goal-chart'), detail);
   const th = $('#target-history');
@@ -287,7 +287,7 @@ function renderGoal() {
   const hist = $('#history-list');
   hist.replaceChildren();
   for (const h of detail.history) {
-    const li = el('li', {}, el('span', {}, el('span', { class: 'v', text: formatWithUnit(m.unit, h.value) }), ` · ${h.day}${h.source === 'baseline' ? ' · starting baseline' : ''}`));
+    const li = el('li', {}, el('span', {}, el('span', { class: 'v', text: formatWithUnit(m.unit, h.value) }), h.pr ? el('span', { class: 'pr-tag', text: ' ★ PR' }) : null, ` · ${h.day}${h.source === 'baseline' ? ' · starting baseline' : ''}`));
     if (!goalCtx.readOnly && h.source !== 'baseline') {
       const actions = el('span', {});
       if (m.unit !== 'checkin') actions.append(el('button', { type: 'button', text: 'Edit', onclick: () => startEdit(h) }));

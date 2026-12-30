@@ -91,3 +91,13 @@ test('weights parse to tenths of a pound', () => {
   assert.equal(formatValue('pounds', 2475), '247.5');
   assert.equal(formatValue('pounds', 2450), '245');
 });
+
+test('best-so-far trend never goes down; training days are dots below it', () => {
+  const rows = [r('a', 35, '2026-12-01T15:00:00Z'), r('b', 30, '2026-12-02T15:00:00Z'), r('c', 38, '2026-12-03T15:00:00Z'), r('d', 25, '2026-12-04T15:00:00Z')];
+  const pts = trendPoints(pushups, rows, { tz: TZ, now: '2026-12-05T18:00:00Z', rangeDays: 0 });
+  assert.deepEqual(pts.map((p) => p.value), [35, 35, 38, 38]);
+  assert.deepEqual(pts.map((p) => p.dayBest), [35, 30, 38, 25]);
+  assert.deepEqual(pts.map((p) => p.pr), [true, false, true, false]);
+  const mile2 = trendPoints(mile, [r('a', 502, '2026-12-01T15:00:00Z'), r('b', 530, '2026-12-02T15:00:00Z'), r('c', 490, '2026-12-03T15:00:00Z')], { tz: TZ, now: '2026-12-05T18:00:00Z', rangeDays: 0 });
+  assert.deepEqual(mile2.map((p) => p.value), [502, 502, 490], 'faster is better for the mile');
+});

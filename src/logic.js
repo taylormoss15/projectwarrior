@@ -101,10 +101,15 @@ export function trendPoints(metric, results, { tz, now, rangeDays }) {
   const days = [...byDay.keys()].sort();
   const points = [];
   if (metric.aggregation === 'best') {
+    // value is the best so far (it never goes down); dayBest is that day's top result,
+    // and pr marks the days that set a new best.
+    let running = null;
     for (const day of days) {
       const values = byDay.get(day).map((r) => r.value);
-      const best = values.reduce((a, b) => (isBetter(metric.direction, b, a) ? b : a));
-      points.push({ day, value: best });
+      const dayBest = values.reduce((a, b) => (isBetter(metric.direction, b, a) ? b : a));
+      const pr = running === null || isBetter(metric.direction, dayBest, running);
+      if (pr) running = dayBest;
+      points.push({ day, value: running, dayBest, pr });
     }
   } else if (metric.aggregation === 'month_sum') {
     let month = null, total = 0;

@@ -78,12 +78,15 @@ test('Taylor pushups: 37 improves best to 37/50, then 30 stays in history', asyn
   assert.equal(goal(await state(), 'Taylor', 'pushups').current, 35);
   assert.equal((await log(taylor, 'pushups', '37')).status, 200);
   assert.equal(goal(await state(), 'Taylor', 'pushups').current, 37);
-  await log(taylor, 'pushups', '30');
+  const practice = await log(taylor, 'pushups', '30');
+  assert.match(practice.data.message, /best stays 37 reps/, 'a training-day result is encouraged, not penalized');
   const s = await state();
   assert.equal(goal(s, 'Taylor', 'pushups').current, 37);
   assert.equal(goal(s, 'Taylor', 'pushups').target, 50);
   const d = await detail(taylor, 'pushups');
-  assert.ok(d.history.some((h) => h.value === 30));
+  assert.ok(d.history.some((h) => h.value === 30 && !h.pr));
+  assert.ok(d.history.some((h) => h.value === 37 && h.pr), '37 marked as a PR');
+  assert.deepEqual(d.points.slice(-1).map((p) => [p.value, p.dayBest]), [[37, 37]], 'best so far stays 37 today');
   assert.equal((await log(taylor, 'pushups', '0')).status, 400, 'logged attempts must be positive');
 });
 
